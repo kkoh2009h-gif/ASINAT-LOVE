@@ -63,6 +63,19 @@ main{max-width:760px;margin:auto;padding:22px 17px 70px}.hero{min-height:88vh;di
 
 
 
+
+<section class="section" id="mood">
+<h2>🌈 شنو شعورج هسه؟</h2>
+<p>اختاري الشعور الأقرب إلج، وخلي عندج رسالة صغيرة من مصطفى.</p>
+<div class="reasons" id="moodChoices">
+<button class="reason mood-choice" data-message="يا فرحة گلبي، أتمنى ضحكتج تبقى وما تفارق وجهج. استمتعي بيومج الحلو، وتستاهلين كل الفرح. ❤️"><span>🥰</span>فرحانة</button>
+<button class="reason mood-choice" data-message="إذا مشتاقتلي، فتره أكو قلب يتمنى يكون قريب منج ويسمع سوالفج. خلي هالرسالة حضن صغير لحد ما نلتقي. 💌"><span>🥺</span>مشتاقتلي</button>
+<button class="reason mood-choice" data-message="إذا زعلانة، لا تضغطين على نفسج حتى تبينين قوية. خذي وقتج، ومشاعرج مهمة وتستاهل تنسمع. أتمنى أگدر أخفف عنج ولو شويّة. 🤍"><span>😔</span>زعلانة</button>
+<button class="reason mood-choice" data-message="إنتِ تستاهلين الاهتمام مو بس بالمناسبات، تستاهلينه بكل يوم. أتمنى تحسين دائماً بقيمتج وبمكانتج الحلوة. 🫶"><span>💗</span>محتاجة اهتمام</button>
+</div>
+<div class="secret" id="moodMessage" aria-live="polite"></div>
+</section>
+
 <section class="section" id="comfort">
 <h2>🫂 إذا يومج مو حلو</h2>
 <p>مو كل يوم لازم يكون مثالي… إذا تحسين اليوم ثقيل، خلي عندج هالكلمات.</p>
@@ -113,6 +126,16 @@ document.getElementById('secretBtn').addEventListener('click',()=>{const s=docum
 document.getElementById('giftBtn').addEventListener('click',()=>{const b=document.getElementById('giftBtn');const m=document.getElementById('giftMessage');b.classList.add('open');b.textContent='💝';m.style.display='block';m.scrollIntoView({behavior:'smooth',block:'center'});b.disabled=true;});
 
 
+
+
+document.querySelectorAll('.mood-choice').forEach((choice)=>{
+ choice.addEventListener('click',()=>{
+  const box=document.getElementById('moodMessage');
+  box.textContent=choice.dataset.message;
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+ });
+});
 
 document.getElementById('comfortBtn').addEventListener('click',()=>{
  const box=document.getElementById('comfortMessage');
