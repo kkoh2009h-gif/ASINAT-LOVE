@@ -61,6 +61,14 @@ main{max-width:760px;margin:auto;padding:22px 17px 70px}.hero{min-height:88vh;di
 <div class="secret" id="morningMessage" aria-live="polite"></div>
 </section>
 
+
+<section class="section" id="little-note">
+<h2>💗 بطاقة صغيرة من مصطفى</h2>
+<p>كل ضغطة تطلع لج كلمة حلوة مختلفة… اختاري بطاقتج.</p>
+<div style="text-align:center;margin-top:16px"><button class="btn" id="noteBtn">اسحبي بطاقة ✨</button></div>
+<div class="secret" id="noteCard" aria-live="polite"></div>
+</section>
+
 <section class="section" id="envelopes">
 <h2>💌 ثلاث ظروف… وثلاث مفاجآت</h2>
 <p>اختاري ظرف واحد وافتحيه، كل ظرف بيه كلام من مصطفى.</p>
@@ -95,6 +103,25 @@ const letter=document.getElementById('letter');
 document.getElementById('openBtn').addEventListener('click',()=>{letter.style.display='block';document.getElementById('message').scrollIntoView({behavior:'smooth'});});
 document.getElementById('secretBtn').addEventListener('click',()=>{const s=document.getElementById('secret');s.style.display='block';s.scrollIntoView({behavior:'smooth',block:'center'});});
 document.getElementById('giftBtn').addEventListener('click',()=>{const b=document.getElementById('giftBtn');const m=document.getElementById('giftMessage');b.classList.add('open');b.textContent='💝';m.style.display='block';m.scrollIntoView({behavior:'smooth',block:'center'});b.disabled=true;});
+
+
+const littleNotes = [
+"مو كل الناس يشبهون بعض… وإنتِ عندج شي يخليج مختلفة ومميزة. ❤️",
+"أتمنى اليوم يضحكلج مثل ما ضحكتج تفرح گلبي. 🌷",
+"إذا نسيتي شكد إنتِ غالية، ارجعي اقري هاي البطاقة: إنتِ غالية هواية. 💗",
+"أحب سوالفج العفوية، والتفاصيل الصغيرة اللي يمكن إنتِ ما تنتبهين إلها. 🫶",
+"أتمنى أكون إلج راحة وأمان، مو مجرد كلام حلو. 🤍",
+"وجودج مو تفصيل عابر… وجودج فرحة أحمد ربي عليها. ✨"
+];
+let lastNote = -1;
+document.getElementById('noteBtn').addEventListener('click',()=>{
+ let next = Math.floor(Math.random()*littleNotes.length);
+ if(littleNotes.length > 1){while(next === lastNote) next = Math.floor(Math.random()*littleNotes.length);}
+ lastNote = next;
+ const card = document.getElementById('noteCard');
+ card.textContent = littleNotes[next];
+ card.style.display = 'block';
+});
 
 const morningNotes = [
 "صباح الخير يا أحلى أسينات، أتمنى يومج يبدي بابتسامة وما ينتهي إلا وإنتِ فرحانة. ❤️",
