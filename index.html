@@ -53,7 +53,25 @@ main{max-width:760px;margin:auto;padding:22px 17px 70px}.hero{min-height:88vh;di
 <div class="secret" id="secret">إذا وصلتي لهنا، أريدج تعرفين إن ابتسامتج تسوى عندي هواية، وإنّي أتمنى أكون سبب ولو صغير بفرحتج. أحبج يا أسينات. ❤️</div>
 </section>
 
-<section class="section contract">
+
+<section class="section" id="morning">
+<h2>☀️ صباحج ورد يا أسينات</h2>
+<p>كل يوم إلج كلمة حلوة… اضغطي حتى تعرفين رسالة اليوم.</p>
+<div style="text-align:center;margin-top:15px"><button class="btn" id="morningBtn">رسالة هذا اليوم 🌷</button></div>
+<div class="secret" id="morningMessage" aria-live="polite"></div>
+</section>
+
+<section class="section" id="envelopes">
+<h2>💌 ثلاث ظروف… وثلاث مفاجآت</h2>
+<p>اختاري ظرف واحد وافتحيه، كل ظرف بيه كلام من مصطفى.</p>
+<div class="reasons">
+<button class="reason envelope" data-note="لو أگدر أهديج شي، أهديج عين تشوفين بيها نفس جمالج اللي أشوفه كل يوم. ❤️"><span>✉️</span>الظرف الأول</button>
+<button class="reason envelope" data-note="أحب التفاصيل البسيطة وياج؛ سوالفنا، ضحكتنا، وحتى كلمة صباح الخير منج. 🌸"><span>💌</span>الظرف الثاني</button>
+<button class="reason envelope" data-note="إذا مرّ عليج يوم مو حلو، تذكري أكو مصطفى يتمنى يشوفج بخير وفرحانة دائماً. 🫶"><span>💕</span>الظرف الثالث</button>
+</div>
+<div class="secret" id="envelopeMessage" aria-live="polite"></div>
+</section>
+\n<section class="section contract">
 <div style="text-align:center"><div class="seal">M ♥ A</div></div>
 <h2>📜 عقد الصباحيات</h2>
 <p>تتذكرين اتفاقيتنا؟ 😄❤️<br>كل صباح صورة حلوة من أسينات، واهتمام ودلال من مصطفى، واتفاق يبقى بيناتنا بالمحبة والرضا.<br><br><strong>التوقيع:</strong> مصطفى × أسينات<br><small>عقدنا مو ورقة… هو وعد بالاهتمام.</small></p>
@@ -65,6 +83,31 @@ main{max-width:760px;margin:auto;padding:22px 17px 70px}.hero{min-height:88vh;di
 const letter=document.getElementById('letter');
 document.getElementById('openBtn').addEventListener('click',()=>{letter.style.display='block';document.getElementById('message').scrollIntoView({behavior:'smooth'});});
 document.getElementById('secretBtn').addEventListener('click',()=>{const s=document.getElementById('secret');s.style.display='block';s.scrollIntoView({behavior:'smooth',block:'center'});});
+
+const morningNotes = [
+"صباح الخير يا أحلى أسينات، أتمنى يومج يبدي بابتسامة وما ينتهي إلا وإنتِ فرحانة. ❤️",
+"صباح الورد، تذكري إنج غالية، وإن أكو شخص يتمنى لج يوم مليان راحة وفرح. 🌷",
+"يا رب يومج يكون خفيف على قلبج، وحلو مثل روحج. صباحج حب يا أسينات. 💗",
+"أول أمنية اليوم؟ أشوفج مبتسمة، وكل أمورج تمشي مثل ما تتمنين. ☀️",
+"صباح الخير للإنسانة اللي وجودها يضيف للحياة لون أحلى. أحبج. 💌",
+"أتمنى تصحين مرتاحة البال، وتلقين بكل ساعة سبب صغير يفرحج. 🫶",
+"صباحج سعادة يا أسينات، لا تنسين تدللين نفسج اليوم مثل ما تستاهلين. 🌸"
+];
+document.getElementById('morningBtn').addEventListener('click',()=>{
+ const d=new Date(); const start=new Date(d.getFullYear(),0,0);
+ const day=Math.floor((d-start)/86400000);
+ const msg=morningNotes[day%morningNotes.length];
+ const box=document.getElementById('morningMessage');
+ box.textContent=msg; box.style.display='block';
+});
+document.querySelectorAll('.envelope').forEach((btn)=>{
+ btn.addEventListener('click',()=>{
+  const box=document.getElementById('envelopeMessage');
+  box.textContent=btn.dataset.note; box.style.display='block';
+  document.querySelectorAll('.envelope').forEach(b=>b.disabled=true);
+  btn.textContent='انفتح الظرف ❤️';
+ });
+});
 function heart(){const h=document.createElement('div');h.className='floating';h.textContent=['♡','♥','💕','✿'][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+'vw';h.style.fontSize=(15+Math.random()*19)+'px';h.style.color=['#e87598','#d85c82','#c77a91'][Math.floor(Math.random()*3)];h.style.animationDuration=(6+Math.random()*5)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),11500)}
 setInterval(heart,850);
 </script>
