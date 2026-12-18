@@ -62,6 +62,14 @@ main{max-width:760px;margin:auto;padding:22px 17px 70px}.hero{min-height:88vh;di
 </section>
 
 
+
+<section class="section" id="comfort">
+<h2>🫂 إذا يومج مو حلو</h2>
+<p>مو كل يوم لازم يكون مثالي… إذا تحسين اليوم ثقيل، خلي عندج هالكلمات.</p>
+<div style="text-align:center;margin-top:16px"><button class="btn" id="comfortBtn">أحتاج كلمة تطمّني 🤍</button></div>
+<div class="secret" id="comfortMessage" aria-live="polite">يا أسينات، خذي نفس عميق، وذكّري نفسج إن مو لازم تحلين كلشي هسه. إنتِ تستاهلين الراحة والهدوء، ومهما كان يومج صعب فهو يوم ويمر. لا تقسِين على نفسج، واهتمي بروحج شويّة. أتمنى من كل گلبي أشوفج بخير ومطمئنة. وإذا تحتاجين تحچين، أتمنى تلقين دائماً شخص يسمعج بقلبه قبل أذنه. 🤍<br><br>— مصطفى</div>
+</section>
+
 <section class="section" id="little-note">
 <h2>💗 بطاقة صغيرة من مصطفى</h2>
 <p>كل ضغطة تطلع لج كلمة حلوة مختلفة… اختاري بطاقتج.</p>
@@ -104,6 +112,13 @@ document.getElementById('openBtn').addEventListener('click',()=>{letter.style.di
 document.getElementById('secretBtn').addEventListener('click',()=>{const s=document.getElementById('secret');s.style.display='block';s.scrollIntoView({behavior:'smooth',block:'center'});});
 document.getElementById('giftBtn').addEventListener('click',()=>{const b=document.getElementById('giftBtn');const m=document.getElementById('giftMessage');b.classList.add('open');b.textContent='💝';m.style.display='block';m.scrollIntoView({behavior:'smooth',block:'center'});b.disabled=true;});
 
+
+
+document.getElementById('comfortBtn').addEventListener('click',()=>{
+ const box=document.getElementById('comfortMessage');
+ box.style.display='block';
+ box.scrollIntoView({behavior:'smooth',block:'center'});
+});
 
 const littleNotes = [
 "مو كل الناس يشبهون بعض… وإنتِ عندج شي يخليج مختلفة ومميزة. ❤️",
