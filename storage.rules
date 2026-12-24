@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for ASINAT-LOVE («رسائلنا ❤️»)
+// NOTE: Cloud Storage for Firebase requires upgrading the project to the Blaze plan
+// and enabling Storage in Firebase Console before deploying these rules.
+// Deploy manually via Firebase Console -> Storage -> Rules (or Firebase CLI).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Default deny everything outside the private conversation images path
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidImageId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_.\\-]+$');
+    }
+
+    function roomDoc() {
+      return firestore.get(/databases/ai-studio-asinatlove-7c9b2823-ed43-431d-90a5-e4f284aed348/documents/conversations/main).data;
+    }
+
+    function isAuthorizedMember() {
+      return hasVerifiedEmail()
+        && (
+          roomDoc().ownerUid == request.auth.uid
+          || (roomDoc().partnerUid != '' && roomDoc().partnerUid == request.auth.uid)
+        );
+    }
+
+    function isRoomOwner() {
+      return hasVerifiedEmail() && roomDoc().ownerUid == request.auth.uid;
+    }
+
+    function isValidChatImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && request.resource.metadata.senderUid == request.auth.uid;
+    }
+
+    match /conversations/main/images/{imageId} {
+      // Only Mustafa or the linked Asinat account may view/download private photos
+      allow read: if isValidImageId(imageId) && isAuthorizedMember();
+
+      // Upload only (no silent overwrite), strictly JPG/PNG/WEBP <= 2 MB
+      allow create: if isValidImageId(imageId)
+        && isAuthorizedMember()
+        && resource == null
+        && isValidChatImage();
+
+      allow update: if false;
+
+      // Only the uploader or Mustafa (owner) may delete a stored photo
+      allow delete: if isValidImageId(imageId)
+        && isAuthorizedMember()
+        && (resource.metadata.senderUid == request.auth.uid || isRoomOwner());
+    }
+  }
+}

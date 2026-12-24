@@ -60,6 +60,18 @@ let seenMsgIds = new Set();
 let ownerDetailsInitialized = false;
 let chimeCtx = null;
 
+// Fullscreen & private image sharing state
+// NOTE: Cloud Storage for Firebase requires manual activation on the Blaze plan + deploying storage.rules.
+// Keep STORAGE_ENABLED = false until the bucket is created in Firebase Console.
+const STORAGE_ENABLED = false;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_RAW_IMAGE_BYTES = 12 * 1024 * 1024; // 12 MB raw input cap before compression
+const MAX_UPLOAD_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB compressed limit matching storage.rules
+const MAX_IMAGE_DIM = 1280;
+
+let isChatFullscreen = false;
+let pendingImage = null; // { blob, previewUrl, fileName, width, height, mime, size }
+
 function el(id) {
   return document.getElementById(id);
 }
@@ -367,9 +379,25 @@ function renderMessagesList(forceScrollBottom = false) {
     senderLine.className = 'chat-bubble-sender';
     senderLine.textContent = msg.senderName || (msg.senderRole === 'owner' ? 'مصطفى' : 'أسينات');
 
+    if (msg.imageUrl && typeof msg.imageUrl === 'string' && /^https:\/\//i.test(msg.imageUrl)) {
+      const imgBtn = document.createElement('button');
+      imgBtn.type = 'button';
+      imgBtn.className = 'chat-bubble-img-btn';
+      imgBtn.setAttribute('aria-label', 'فتح الصورة بالحجم الكامل');
+      const img = document.createElement('img');
+      img.className = 'chat-bubble-img';
+      img.src = msg.imageUrl;
+      img.alt = msg.text ? String(msg.text).slice(0, 80) : 'صورة خاصة في المحادثة';
+      img.loading = 'lazy';
+      imgBtn.appendChild(img);
+      imgBtn.addEventListener('click', () => openLightbox(msg.imageUrl, img.alt));
+      bubble.appendChild(imgBtn);
+    }
+
     const body = document.createElement('p');
     body.className = 'chat-bubble-text';
     body.textContent = msg.text || '';
+    if (!msg.text) body.classList.add('hidden');
 
     const footer = document.createElement('div');
     footer.className = 'chat-bubble-meta';
@@ -510,6 +538,19 @@ function attachMessagesListener(user) {
 async function handleSendMessage(e) {
   e.preventDefault();
   if (!fb || !currentUser || !currentRoom) return;
+
+  // Handle selected image honestly before attempting upload
+  if (pendingImage) {
+    if (!STORAGE_ENABLED) {
+      const retryBtn = el('chatImageRetryBtn');
+      if (retryBtn) retryBtn.hidden = false;
+      showChatNotice(
+        'رفع الصور الخاصة متوقف حالياً لأن Firebase Storage يحتاج تفعيلاً يدوياً على خطة Blaze ونشر ملف storage.rules من Firebase Console. يمكنك إلغاء الصورة ومواصلة إرسال الرسائل النصية بأمان.',
+        'error'
+      );
+      return;
+    }
+  }
 
   const input = el('chatMsgInput');
   const sendBtn = el('chatSendBtn');
@@ -763,8 +804,199 @@ function renderRoomState(room, user) {
     }
   }
 
+  syncFullscreenPeerHeader(room, user);
   attachMessagesListener(user);
   syncNotifyButton();
+}
+
+// ==================== Fullscreen Messaging Mode ====================
+function syncFullscreenPeerHeader(room, user) {
+  const nameEl = el('chatPartnerHeaderName');
+  const avatarEl = el('chatPartnerAvatar');
+  const statusEl = el('chatPartnerHeaderStatus');
+  if (!room || !user) return;
+
+  const isOwner = room.ownerUid === user.uid;
+  const peerName = isOwner ? (room.partnerName || 'أسينات') : (room.ownerName || 'مصطفى');
+  const isActive = room.status === 'active' && Boolean(room.partnerUid);
+
+  if (nameEl) nameEl.textContent = peerName;
+  if (avatarEl) avatarEl.textContent = peerName.trim().charAt(0) || '♥';
+  if (statusEl) {
+    statusEl.textContent = isActive
+      ? 'مرتبطان · مراسلة فورية'
+      : 'بانتظار انضمام الشريك';
+  }
+}
+
+function setChatFullscreen(active) {
+  const card = el('chatThreadCard');
+  const fsHeader = el('chatFullscreenHeader');
+  const toolbar = el('chatThreadToolbar');
+  const expandBtn = el('chatFullscreenBtn');
+  if (!card) return;
+
+  isChatFullscreen = Boolean(active);
+  document.body.classList.toggle('chat-fullscreen-active', isChatFullscreen);
+  card.classList.toggle('is-fullscreen', isChatFullscreen);
+
+  if (fsHeader) fsHeader.classList.toggle('hidden', !isChatFullscreen);
+  if (toolbar) toolbar.classList.toggle('hidden', isChatFullscreen);
+  if (expandBtn) expandBtn.setAttribute('aria-expanded', String(isChatFullscreen));
+
+  if (isChatFullscreen && currentRoom && currentUser) {
+    syncFullscreenPeerHeader(currentRoom, currentUser);
+    requestAnimationFrame(() => scrollMessagesToBottom(false));
+  }
+}
+
+// ==================== Image Selection, Validation & Compression ====================
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function clearPendingImage() {
+  if (pendingImage && pendingImage.previewUrl) {
+    try { URL.revokeObjectURL(pendingImage.previewUrl); } catch (_e) {}
+  }
+  pendingImage = null;
+  const bar = el('chatImagePreviewBar');
+  const thumb = el('chatImagePreviewThumb');
+  const input = el('chatImageInput');
+  const retryBtn = el('chatImageRetryBtn');
+  if (bar) bar.classList.add('hidden');
+  if (thumb) thumb.setAttribute('src', '');
+  if (input) input.value = '';
+  if (retryBtn) retryBtn.hidden = true;
+}
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        URL.revokeObjectURL(objectUrl);
+        let { naturalWidth: w, naturalHeight: h } = img;
+        if (!w || !h) {
+          reject(new Error('invalid_image'));
+          return;
+        }
+        const scale = Math.min(1, MAX_IMAGE_DIM / Math.max(w, h));
+        const targetW = Math.max(1, Math.round(w * scale));
+        const targetH = Math.max(1, Math.round(h * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+
+        const outMime = file.type === 'image/png' ? 'image/webp' : (file.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error('encode_failed'));
+              return;
+            }
+            if (blob.size > MAX_UPLOAD_IMAGE_BYTES) {
+              canvas.toBlob(
+                (blobLow) => {
+                  if (!blobLow || blobLow.size > MAX_UPLOAD_IMAGE_BYTES) {
+                    reject(new Error('too_large'));
+                    return;
+                  }
+                  resolve({ blob: blobLow, width: targetW, height: targetH, mime: 'image/jpeg' });
+                },
+                'image/jpeg',
+                0.68
+              );
+              return;
+            }
+            resolve({ blob, width: targetW, height: targetH, mime: blob.type || outMime });
+          },
+          outMime,
+          0.82
+        );
+      } catch (err) {
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('decode_failed'));
+    };
+    img.src = objectUrl;
+  });
+}
+
+async function handleImagePicked(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    e.target.value = '';
+    showChatNotice('الأنواع المدعومة فقط هي JPG وPNG وWEBP.', 'error');
+    return;
+  }
+
+  if (file.size > MAX_RAW_IMAGE_BYTES) {
+    e.target.value = '';
+    showChatNotice('حجم الصورة كبير جداً (الحد الأقصى 12 ميجابايت قبل الضغط).', 'error');
+    return;
+  }
+
+  clearPendingImage();
+  showChatNotice('');
+
+  try {
+    const compressed = await compressImageFile(file);
+    const previewUrl = URL.createObjectURL(compressed.blob);
+    pendingImage = {
+      blob: compressed.blob,
+      previewUrl,
+      fileName: file.name || 'photo',
+      width: compressed.width,
+      height: compressed.height,
+      mime: compressed.mime,
+      size: compressed.blob.size,
+    };
+
+    const bar = el('chatImagePreviewBar');
+    const thumb = el('chatImagePreviewThumb');
+    const nameEl = el('chatImagePreviewName');
+    const infoEl = el('chatImagePreviewInfo');
+    if (thumb) thumb.src = previewUrl;
+    if (nameEl) nameEl.textContent = pendingImage.fileName.slice(0, 40);
+    if (infoEl) {
+      infoEl.textContent = `${compressed.width}×${compressed.height} · ${formatBytes(compressed.blob.size)}${STORAGE_ENABLED ? '' : ' · معاينة فقط (يتطلب تفعيل Storage)'}`;
+    }
+    if (bar) bar.classList.remove('hidden');
+  } catch (err) {
+    const msg = err && err.message === 'too_large'
+      ? 'بقيت الصورة أكبر من 2 ميجابايت بعد الضغط. اختاري صورة أصغر.'
+      : 'تعذّر قراءة الصورة المختارة. تأكدي أنها صورة سليمة بصيغة JPG أو PNG أو WEBP.';
+    showChatNotice(msg, 'error');
+  }
+}
+
+function openLightbox(url, altText) {
+  const box = el('chatLightbox');
+  const img = el('chatLightboxImg');
+  if (!box || !img || !/^https:\/\//i.test(url)) return;
+  img.src = url;
+  img.alt = altText || 'صورة من المحادثة';
+  box.classList.remove('hidden');
+  box.focus();
+}
+
+function closeLightbox() {
+  const box = el('chatLightbox');
+  const img = el('chatLightboxImg');
+  if (box) box.classList.add('hidden');
+  if (img) img.setAttribute('src', '');
 }
 
 function attachRoomListener(user) {
@@ -1057,6 +1289,9 @@ async function handleSignInClick() {
 }
 
 async function handleSignOutClick() {
+  setChatFullscreen(false);
+  clearPendingImage();
+  closeLightbox();
   cleanupRoomListener();
   cleanupMsgsListener();
   currentRoom = null;
@@ -1085,6 +1320,15 @@ function wireEvents() {
   const emojiPanel = el('chatEmojiPanel');
   const scroller = el('chatMessagesScroll');
   const scrollBottomBtn = el('chatScrollBottomBtn');
+  const fsBtn = el('chatFullscreenBtn');
+  const fsBackBtn = el('chatExitFullscreenBtn');
+  const fsCloseIconBtn = el('chatFsCloseIconBtn');
+  const imgBtn = el('chatImageBtn');
+  const imgInput = el('chatImageInput');
+  const imgCancelBtn = el('chatImageCancelBtn');
+  const imgRetryBtn = el('chatImageRetryBtn');
+  const lb = el('chatLightbox');
+  const lbClose = el('chatLightboxCloseBtn');
 
   if (signInBtn) signInBtn.addEventListener('click', handleSignInClick);
   if (signOutBtn) signOutBtn.addEventListener('click', handleSignOutClick);
@@ -1096,6 +1340,37 @@ function wireEvents() {
   if (acceptBtn) acceptBtn.addEventListener('click', handleClaimPartner);
   if (notifyBtn) notifyBtn.addEventListener('click', handleEnableNotifications);
   if (composerForm) composerForm.addEventListener('submit', handleSendMessage);
+
+  if (fsBtn) fsBtn.addEventListener('click', () => setChatFullscreen(true));
+  if (fsBackBtn) fsBackBtn.addEventListener('click', () => setChatFullscreen(false));
+  if (fsCloseIconBtn) fsCloseIconBtn.addEventListener('click', () => setChatFullscreen(false));
+
+  if (imgBtn && imgInput) {
+    imgBtn.addEventListener('click', () => imgInput.click());
+    imgInput.addEventListener('change', handleImagePicked);
+  }
+  if (imgCancelBtn) imgCancelBtn.addEventListener('click', clearPendingImage);
+  if (imgRetryBtn) {
+    imgRetryBtn.addEventListener('click', () => {
+      if (composerForm) composerForm.requestSubmit();
+    });
+  }
+  if (lbClose) lbClose.addEventListener('click', closeLightbox);
+  if (lb) {
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb) closeLightbox();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (lb && !lb.classList.contains('hidden')) {
+        closeLightbox();
+      } else if (isChatFullscreen) {
+        setChatFullscreen(false);
+      }
+    }
+  });
 
   if (msgInput) {
     msgInput.addEventListener('input', () => {
@@ -1131,6 +1406,8 @@ function wireEvents() {
       clearUnread();
       markPendingReceipts();
       requestAnimationFrame(() => scrollMessagesToBottom(false));
+    } else if (isChatFullscreen) {
+      setChatFullscreen(false);
     }
   });
 

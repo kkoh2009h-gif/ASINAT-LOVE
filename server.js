@@ -15,7 +15,7 @@ app.get('/', (_req, res) => {
 });
 
 app.use((req, res, next) => {
-  if (/^\/(server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|firestore\.rules|DRAFT_firestore\.rules|security_spec\.md|eslint\.config\.js)$/i.test(req.path)) {
+  if (/^\/(server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|firestore\.rules|storage\.rules|DRAFT_firestore\.rules|security_spec\.md|eslint\.config\.js)$/i.test(req.path)) {
     return res.status(404).end();
   }
   if (/\.webmanifest$/i.test(req.path)) {

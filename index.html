@@ -711,14 +711,37 @@
 
           <!-- Full Real-Time Messaging Window («مصطفى ❤️ أسينات») -->
           <div class="card chat-thread-card" id="chatThreadCard">
-            <div class="chat-thread-toolbar">
+            <!-- Dedicated Fullscreen Top Bar (visible when fullscreen is active) -->
+            <div class="chat-fs-header hidden" id="chatFullscreenHeader">
+              <button type="button" class="icon-btn chat-fs-back-btn" id="chatExitFullscreenBtn" aria-label="رجوع من وضع الشاشة الكاملة">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <div class="chat-fs-peer">
+                <span class="chat-peer-avatar" id="chatPartnerAvatar" aria-hidden="true">أ</span>
+                <div class="chat-fs-peer-meta">
+                  <strong id="chatPartnerHeaderName">أسينات</strong>
+                  <span id="chatPartnerHeaderStatus">الغرفة الخاصة</span>
+                </div>
+              </div>
+              <button type="button" class="icon-btn" id="chatFsCloseIconBtn" aria-label="تصغير المحادثة" title="تصغير">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+              </button>
+            </div>
+
+            <div class="chat-thread-toolbar" id="chatThreadToolbar">
               <div class="chat-live-indicator">
                 <span class="chat-live-dot" aria-hidden="true"></span>
-                <span>مراسلة فورية مشفرة عبر الاتصال الآمن</span>
+                <span>مراسلة فورية خاصة</span>
               </div>
-              <button type="button" class="btn btn-soft btn-sm chat-notify-btn" id="chatNotifyBtn">
-                تفعيل تنبيهات المتصفح
-              </button>
+              <div class="chat-toolbar-actions">
+                <button type="button" class="btn btn-soft btn-sm chat-notify-btn" id="chatNotifyBtn">
+                  تفعيل تنبيهات المتصفح
+                </button>
+                <button type="button" class="btn btn-soft btn-sm chat-expand-btn" id="chatFullscreenBtn" aria-expanded="false" aria-label="تكبير المحادثة بملء الشاشة">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                  <span>شاشة كاملة</span>
+                </button>
+              </div>
             </div>
 
             <div class="chat-messages-scroll" id="chatMessagesScroll" role="log" aria-live="polite" aria-label="رسائل المحادثة الخاصة">
@@ -735,11 +758,28 @@
 
             <div class="chat-emoji-panel hidden" id="chatEmojiPanel" role="region" aria-label="اختيار إيموجي"></div>
 
+            <!-- Selected Image Preview Strip (before sending) -->
+            <div class="chat-image-preview hidden" id="chatImagePreviewBar" role="region" aria-label="معاينة الصورة قبل الإرسال">
+              <img id="chatImagePreviewThumb" src="" alt="معاينة الصورة المختارة" class="chat-preview-thumb">
+              <div class="chat-preview-meta">
+                <strong id="chatImagePreviewName">صورة مختارة</strong>
+                <span id="chatImagePreviewInfo">—</span>
+              </div>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="chatImageRetryBtn" hidden>إعادة المحاولة</button>
+              <button type="button" class="icon-btn" id="chatImageCancelBtn" aria-label="إلغاء الصورة المختارة">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
             <form class="chat-composer" id="chatComposerForm">
               <div class="chat-composer-row">
                 <button type="button" class="icon-btn chat-emoji-btn" id="chatEmojiToggleBtn" aria-label="إظهار أو إخفاء الإيموجي" aria-expanded="false" aria-controls="chatEmojiPanel">
                   😊
                 </button>
+                <button type="button" class="icon-btn chat-image-btn" id="chatImageBtn" aria-label="إرفاق صورة من المعرض" title="إرسال صورة">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+                </button>
+                <input type="file" id="chatImageInput" class="sr-only" accept="image/jpeg,image/png,image/webp">
                 <label for="chatMsgInput" class="sr-only">اكتب رسالتك</label>
                 <textarea
                   id="chatMsgInput"
@@ -754,7 +794,7 @@
               </div>
               <div class="chat-composer-meta">
                 <span class="chat-char-count" id="chatCharCount">0 / 2000</span>
-                <span class="chat-notif-note">التنبيهات المجانية تعمل أثناء بقاء الموقع مفتوحاً في المتصفح.</span>
+                <span class="chat-notif-note">مشاركة الصور تتطلب تفعيل Firebase Storage على خطة Blaze.</span>
               </div>
             </form>
           </div>
@@ -1354,6 +1394,14 @@
   <!-- Subtle offline indicator (shown only when navigator.onLine === false) -->
   <div class="offline-banner hidden" id="offlineBanner" role="status" aria-live="polite">
     أنتِ الآن بدون إنترنت — الصفحات الأساسية متاحة، والرسائل الخاصة تحتاج اتصالاً بالإنترنت.
+  </div>
+
+  <!-- Full-size private chat image lightbox -->
+  <div class="chat-lightbox hidden" id="chatLightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة بالحجم الكامل" tabindex="-1">
+    <button type="button" class="icon-btn chat-lightbox-close" id="chatLightboxCloseBtn" aria-label="إغلاق عرض الصورة">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <img id="chatLightboxImg" src="" alt="صورة من المحادثة" class="chat-lightbox-img">
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
