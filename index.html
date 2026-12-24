@@ -606,7 +606,7 @@
       </section>
 
       <!-- ==================== VIEW: PRIVATE CHAT («رسائلنا ❤️») ==================== -->
-      <section class="view-panel" id="view-chat" aria-labelledby="chatHeading">
+      <section class="view-panel" id="view-chat" data-chat-state="checking" aria-labelledby="chatHeading">
         <div class="view-header">
           <p class="view-kicker">محادثة خاصة وموثقة · مصطفى ❤️ أسينات</p>
           <h1 class="view-title" id="chatHeading">رسائلنا ❤️</h1>
@@ -626,18 +626,35 @@
 
         <div class="chat-status-notice hidden" id="chatStatusNotice" role="status" aria-live="polite"></div>
 
-        <!-- Loading State -->
-        <div class="card chat-center-card" id="chatLoadingPanel">
-          <div class="chat-crest" aria-hidden="true">✦</div>
-          <h2 class="card-title">جارٍ التحقق من حسابج…</h2>
-          <p class="card-desc">لحظات قليلة حتى نتأكد من حالة الدخول وربط الغرفة الخاصة.</p>
+        <!-- Loading State (checking / authenticated / loading-room) -->
+        <div class="card chat-center-card" id="chatLoadingPanel" role="status" aria-live="polite">
+          <div class="chat-crest is-loading" aria-hidden="true">✦</div>
+          <h2 class="card-title" id="chatLoadingTitle">جارٍ التحقق من حسابج…</h2>
+          <p class="card-desc" id="chatLoadingDesc">لحظات قليلة حتى نتأكد من حالة الدخول وربط الغرفة الخاصة.</p>
+          <div class="chat-loading-actions hidden" id="chatLoadingRetryWrap">
+            <button type="button" class="btn btn-soft btn-sm" id="chatLoadingRetryBtn">إعادة المحاولة الآن</button>
+          </div>
         </div>
 
-        <!-- Signed Out Gate -->
+        <!-- Explicit Error State (connection-error / room-error / permission-error) -->
+        <div class="card chat-center-card hidden" id="chatErrorPanel" role="alert" aria-live="assertive">
+          <div class="chat-crest is-error" id="chatErrorIcon" aria-hidden="true">⚠️</div>
+          <h2 class="card-title" id="chatErrorTitle">تعذّر الاتصال</h2>
+          <p class="card-desc" id="chatErrorDesc" style="max-width: 50ch; margin: 0 auto 10px;">
+            لم نتمكن من إكمال الاتصال بالمحادثة الخاصة. تحققي من اتصال الإنترنت وأعيدي المحاولة.
+          </p>
+          <p class="chat-error-code hidden" id="chatErrorCode" dir="ltr"></p>
+          <div class="chat-error-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="chatRetryBtn">إعادة المحاولة</button>
+            <button type="button" class="btn btn-soft btn-sm hidden" id="chatErrorSignOutBtn">تسجيل الخروج والتبديل لحساب آخر</button>
+          </div>
+        </div>
+
+        <!-- Signed Out Gate (unauthenticated) -->
         <div class="card chat-center-card hidden" id="chatSignedOutPanel">
           <div class="chat-crest" aria-hidden="true">🔒</div>
-          <h2 class="card-title">غرفة مصطفى ❤️ أسينات الخاصة</h2>
-          <p class="card-desc" style="max-width: 48ch; margin: 0 auto 18px;">
+          <h2 class="card-title" id="chatSignedOutTitle">غرفة مصطفى ❤️ أسينات الخاصة</h2>
+          <p class="card-desc" id="chatSignedOutDesc" style="max-width: 48ch; margin: 0 auto 18px;">
             هذا القسم محمي بالكامل ولا يظهر لأي زائر عام. سجل الدخول بحساب Google الموثّق الخاص بك (مصطفى أو أسينات المدعوة) للدخول.
           </p>
           <button type="button" class="btn btn-primary" id="chatGoogleSignInBtn">
@@ -679,8 +696,11 @@
             <strong id="chatUnauthEmail">هذا البريد</strong>
             قراءة أي رسالة أو الدخول إلى الغرفة.
           </p>
-          <p class="chat-footnote" style="margin-bottom: 16px;">إذا كنتِ أسينات، تأكدي أن مصطفى أضاف نفس بريد Google الخاص بيج في الدعوة ثم أعيدي المحاولة.</p>
-          <button type="button" class="btn btn-soft btn-sm" id="chatUnauthSignOutBtn">تسجيل الخروج والتبديل لحساب آخر</button>
+          <p class="chat-footnote" id="chatUnauthHint" style="margin-bottom: 16px;">إذا كنتِ أسينات، تأكدي أن مصطفى أضاف نفس بريد Google الخاص بيج في الدعوة ثم أعيدي المحاولة.</p>
+          <div class="chat-error-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="chatUnauthRetryBtn">إعادة الفحص</button>
+            <button type="button" class="btn btn-soft btn-sm" id="chatUnauthSignOutBtn">تسجيل الخروج والتبديل لحساب آخر</button>
+          </div>
         </div>
 
         <!-- Authenticated & Linked Room Container (Stage 2 complete; Stage 3 messages plug right inside) -->
@@ -1411,5 +1431,41 @@
   <script src="./together.js" defer></script>
   <script src="./pwa.js" defer></script>
   <script type="module" src="./chat.js"></script>
+  <script>
+    (function () {
+      var timer = setTimeout(function () {
+        if (window.__asinatChatBooted) return;
+        var view = document.getElementById('view-chat');
+        var loading = document.getElementById('chatLoadingPanel');
+        var errPanel = document.getElementById('chatErrorPanel');
+        if (!loading || !errPanel) return;
+        if (view) view.setAttribute('data-chat-state', 'connection-error');
+        loading.classList.add('hidden');
+        errPanel.classList.remove('hidden');
+        var title = document.getElementById('chatErrorTitle');
+        var desc = document.getElementById('chatErrorDesc');
+        var code = document.getElementById('chatErrorCode');
+        var retry = document.getElementById('chatRetryBtn');
+        if (title) title.textContent = 'تعذّر تحميل نظام المراسلة';
+        if (desc) {
+          desc.textContent = navigator.onLine === false
+            ? 'لا يوجد اتصال بالإنترنت حالياً. أعيدي الاتصال ثم اضغطي إعادة التحميل.'
+            : 'تعذّر تحميل ملفات Firebase من الشبكة أو انتهت المهلة الزمنية. تحققي من الإنترنت أو مانع الإعلانات وأعيدي المحاولة.';
+        }
+        if (code) {
+          code.textContent = navigator.onLine === false ? 'OFFLINE' : 'MODULE_LOAD_TIMEOUT';
+          code.classList.remove('hidden');
+        }
+        if (retry) {
+          retry.onclick = function () {
+            window.location.reload();
+          };
+        }
+      }, 10000);
+      window.__asinatClearChatBootWatchdog = function () {
+        clearTimeout(timer);
+      };
+    })();
+  </script>
 </body>
 </html>

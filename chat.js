@@ -21,12 +21,26 @@ import {
 
 import {
   initFirebaseClient,
+  ensureFreshToken,
   signInWithGoogle,
   logOut,
   subscribeAuth,
   handleFirestoreError,
   OperationType,
+  ChatState,
+  withTimeout,
+  classifyFirebaseError,
+  getRawErrorCode,
+  resetFirebaseInitCache,
 } from './firebase-chat-core.js';
+
+// Signal the lightweight boot watchdog in index.html that ESM imports loaded cleanly
+if (typeof window !== 'undefined') {
+  window.__asinatChatBooted = true;
+  if (typeof window.__asinatClearChatBootWatchdog === 'function') {
+    window.__asinatClearChatBootWatchdog();
+  }
+}
 
 const CONV_ID = 'main';
 const CONV_PATH = `conversations/${CONV_ID}`;
@@ -37,6 +51,12 @@ const MAX_MSG_LEN = 2000;
 const MSG_FETCH_LIMIT = 150;
 const BAGHDAD_TZ = 'Asia/Baghdad';
 
+const AUTH_INIT_TIMEOUT_MS = 12000;
+const ROOM_FETCH_TIMEOUT_MS = 12000;
+const MSGS_INITIAL_TIMEOUT_MS = 12000;
+const SLOW_LOADING_HINT_MS = 5000;
+const WRITE_TIMEOUT_MS = 12000;
+
 const EMOJI_PALETTE = [
   '❤️', '💗', '💖', '💕', '🥰', '😍', '😘', '🥺',
   '😊', '☺️', '🌹', '🌸', '✨', '🌙', '⭐', '🤍',
@@ -45,8 +65,15 @@ const EMOJI_PALETTE = [
 
 let fb = null;
 let currentUser = null;
+let currentChatState = ChatState.CHECKING;
+let authUnsub = null;
 let roomUnsub = null;
 let msgsUnsub = null;
+let authTimeoutTimer = null;
+let slowHintTimer = null;
+let msgsInitialTimer = null;
+let authFlowSeq = 0;
+let hasReceivedAuthEvent = false;
 let currentRoom = null;
 let currentMessages = [];
 let hasLoadedInitialMsgs = false;
@@ -94,6 +121,7 @@ function showChatNotice(message, type = 'info') {
 function setOnlyPanel(activeId) {
   const ids = [
     'chatLoadingPanel',
+    'chatErrorPanel',
     'chatSignedOutPanel',
     'chatOwnerCreatePanel',
     'chatPartnerClaimPanel',
@@ -106,6 +134,171 @@ function setOnlyPanel(activeId) {
   });
 }
 
+function clearTimers() {
+  if (authTimeoutTimer) {
+    clearTimeout(authTimeoutTimer);
+    authTimeoutTimer = null;
+  }
+  if (slowHintTimer) {
+    clearTimeout(slowHintTimer);
+    slowHintTimer = null;
+  }
+}
+
+function clearMsgsInitialTimer() {
+  if (msgsInitialTimer) {
+    clearTimeout(msgsInitialTimer);
+    msgsInitialTimer = null;
+  }
+}
+
+function setChatState(nextState) {
+  currentChatState = nextState;
+  const view = el('view-chat');
+  if (view) view.setAttribute('data-chat-state', nextState);
+}
+
+function showLoadingState(state, title, desc) {
+  clearTimers();
+  setChatState(state);
+  setOnlyPanel('chatLoadingPanel');
+  const titleEl = el('chatLoadingTitle');
+  const descEl = el('chatLoadingDesc');
+  const retryWrap = el('chatLoadingRetryWrap');
+  if (titleEl) titleEl.textContent = title;
+  if (descEl) descEl.textContent = desc;
+  if (retryWrap) retryWrap.classList.add('hidden');
+
+  // If loading takes longer than 5s, expose a non-intrusive Retry button early
+  slowHintTimer = setTimeout(() => {
+    if (
+      currentChatState === ChatState.CHECKING
+      || currentChatState === ChatState.AUTHENTICATED
+      || currentChatState === ChatState.LOADING_ROOM
+    ) {
+      const wrap = el('chatLoadingRetryWrap');
+      if (wrap) wrap.classList.remove('hidden');
+    }
+  }, SLOW_LOADING_HINT_MS);
+}
+
+function showSignedOutState(reasonText = '') {
+  clearTimers();
+  clearMsgsInitialTimer();
+  setChatState(ChatState.UNAUTHENTICATED);
+  setOnlyPanel('chatSignedOutPanel');
+  const descEl = el('chatSignedOutDesc');
+  if (descEl) {
+    descEl.textContent = reasonText
+      || 'هذا القسم محمي بالكامل ولا يظهر لأي زائر عام. سجل الدخول بحساب Google الموثّق الخاص بك (مصطفى أو أسينات المدعوة) للدخول.';
+  }
+}
+
+function showErrorPanel(state, { icon = '⚠️', title, desc, code = '', showSignOut = false } = {}) {
+  clearTimers();
+  clearMsgsInitialTimer();
+  setChatState(state);
+  setOnlyPanel('chatErrorPanel');
+  const iconEl = el('chatErrorIcon');
+  const titleEl = el('chatErrorTitle');
+  const descEl = el('chatErrorDesc');
+  const codeEl = el('chatErrorCode');
+  const signOutBtn = el('chatErrorSignOutBtn');
+  if (iconEl) iconEl.textContent = icon;
+  if (titleEl) titleEl.textContent = title || 'تعذّر فتح المحادثة';
+  if (descEl) descEl.textContent = desc || 'حدث خطأ أثناء الاتصال بالمحادثة الخاصة.';
+  if (codeEl) {
+    if (code) {
+      codeEl.textContent = String(code).toUpperCase();
+      codeEl.classList.remove('hidden');
+    } else {
+      codeEl.textContent = '';
+      codeEl.classList.add('hidden');
+    }
+  }
+  if (signOutBtn) {
+    signOutBtn.classList.toggle('hidden', !showSignOut || !currentUser);
+  }
+}
+
+function showUnauthorizedState(email, customHint = '') {
+  clearTimers();
+  clearMsgsInitialTimer();
+  setChatState(ChatState.PERMISSION_ERROR);
+  setOnlyPanel('chatUnauthorizedPanel');
+  const msgEl = el('chatUnauthEmail');
+  const hintEl = el('chatUnauthHint');
+  if (msgEl) msgEl.textContent = email || 'هذا الحساب';
+  if (hintEl) {
+    hintEl.textContent = customHint
+      || 'إذا كنتِ أسينات، تأكدي أن مصطفى أضاف نفس بريد Google الخاص بيج في الدعوة ثم أعيدي المحاولة.';
+  }
+}
+
+function describeErrorForPanel(error, context = 'room') {
+  const { state, code } = classifyFirebaseError(error, context);
+  if (state === ChatState.CONNECTION_ERROR) {
+    if (code === 'offline') {
+      return {
+        state,
+        icon: '📡',
+        title: 'لا يوجد اتصال بالإنترنت',
+        desc: 'تعذّر الاتصال بغرفة المحادثة حالياً لأن الجهاز غير متصل. تحققي من الإنترنت ثم اضغطي إعادة المحاولة.',
+        code: 'OFFLINE',
+        showSignOut: false,
+      };
+    }
+    if (code === 'config-load-failed' || code === 'config-timeout') {
+      return {
+        state,
+        icon: '⚙️',
+        title: 'تعذّر تحميل إعدادات الاتصال',
+        desc: 'تعذّر قراءة ملف firebase-applet-config.json أو انتهت مهلة تحميله. تأكدي من الاتصال وأعيدي المحاولة.',
+        code: code.toUpperCase(),
+        showSignOut: false,
+      };
+    }
+    return {
+      state,
+      icon: '🌐',
+      title: 'تعذّر الاتصال بقاعدة البيانات',
+      desc: 'انتهت مهلة الاتصال أو تعذّر الوصول إلى خوادم Firebase حالياً. تحققي من الإنترنت وأعيدي المحاولة.',
+      code: code.toUpperCase(),
+      showSignOut: Boolean(currentUser),
+    };
+  }
+  if (state === ChatState.PERMISSION_ERROR) {
+    return {
+      state,
+      icon: '⛔',
+      title: 'مشكلة في الصلاحيات',
+      desc: 'رفضت قواعد الأمان الوصول إلى الغرفة الخاصة. تأكدي أنكِ تستخدمين الحساب الموثّق المسموح له (مصطفى أو أسينات المدعوة).',
+      code: 'PERMISSION_DENIED',
+      showSignOut: true,
+    };
+  }
+  if (state === ChatState.UNAUTHENTICATED) {
+    return {
+      state,
+      icon: '🔒',
+      title: 'انتهت صلاحية الجلسة',
+      desc: 'يرجى تسجيل الدخول مجدداً بحساب Google الموثّق للوصول إلى المحادثة.',
+      code: code.toUpperCase(),
+      showSignOut: false,
+    };
+  }
+  return {
+    state: ChatState.ROOM_ERROR,
+    icon: '💌',
+    title: 'تعذّر فتح غرفة المحادثة',
+    desc: code === 'not-found'
+      ? 'لم يتم العثور على غرفة المحادثة الخاصة بعد. يجب أن ينشئها حساب مصطفى أولاً.'
+      : 'حدث خطأ أثناء تحميل غرفة المحادثة من Firestore. اضغطي إعادة المحاولة.',
+    code: code.toUpperCase(),
+    showSignOut: Boolean(currentUser),
+  };
+}
+
 function cleanupRoomListener() {
   if (roomUnsub) {
     roomUnsub();
@@ -114,6 +307,7 @@ function cleanupRoomListener() {
 }
 
 function cleanupMsgsListener() {
+  clearMsgsInitialTimer();
   if (msgsUnsub) {
     msgsUnsub();
     msgsUnsub = null;
@@ -491,9 +685,22 @@ function attachMessagesListener(user) {
   // Client-side chronological sort avoids requiring a composite index on day one.
   const q = query(msgsRef, where('convId', '==', CONV_ID), limit(MSG_FETCH_LIMIT));
 
+  clearMsgsInitialTimer();
+  msgsInitialTimer = setTimeout(() => {
+    if (!hasLoadedInitialMsgs) {
+      showChatNotice(
+        'استغرق تحميل الرسائل وقتاً أطول من المعتاد. تحققي من اتصال الإنترنت أو اضغطي إعادة المحاولة.',
+        'error'
+      );
+    }
+  }, MSGS_INITIAL_TIMEOUT_MS);
+
+  const flowId = authFlowSeq;
   msgsUnsub = onSnapshot(
     q,
     (snapshot) => {
+      if (flowId !== authFlowSeq) return;
+      clearMsgsInitialTimer();
       const next = [];
       const newlyArrivedFromPartner = [];
 
@@ -526,8 +733,25 @@ function attachMessagesListener(user) {
       markPendingReceipts();
     },
     (error) => {
+      if (flowId !== authFlowSeq) return;
       cleanupMsgsListener();
-      showChatNotice('تعذّر جلب الرسائل الفورية حالياً. تحقق من اتصال الإنترنت وأعد فتح القسم.', 'error');
+      const { state, code } = classifyFirebaseError(error, 'room');
+      if (state === ChatState.PERMISSION_ERROR) {
+        showErrorPanel(ChatState.PERMISSION_ERROR, {
+          icon: '⛔',
+          title: 'مشكلة في صلاحيات الرسائل',
+          desc: 'رفضت قواعد الأمان قراءة رسائل الغرفة لهذا الحساب. تأكدي أنكِ تستخدمين حساب مصطفى أو أسينات المربوط.',
+          code: 'PERMISSION_DENIED',
+          showSignOut: true,
+        });
+      } else if (state === ChatState.UNAUTHENTICATED) {
+        showSignedOutState('انتهت صلاحية جلسة الدخول. يرجى تسجيل الدخول بحساب Google مجدداً.');
+      } else {
+        showChatNotice(
+          `تعذّر جلب الرسائل الفورية حالياً (${code.toUpperCase()}). تحققي من اتصال الإنترنت واضغطي إعادة المحاولة.`,
+          'error'
+        );
+      }
       try {
         handleFirestoreError(error, OperationType.LIST, MSGS_PATH);
       } catch (_logged) {}
@@ -576,23 +800,34 @@ async function handleSendMessage(e) {
 
   try {
     const msgsRef = collection(fb.db, 'conversations', CONV_ID, 'messages');
-    await addDoc(msgsRef, {
-      convId: CONV_ID,
-      senderUid: currentUser.uid,
-      senderRole,
-      senderName: String(senderName).trim().slice(0, 60) || (isOwner ? 'مصطفى' : 'أسينات'),
-      text,
-      status: 'sent',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      addDoc(msgsRef, {
+        convId: CONV_ID,
+        senderUid: currentUser.uid,
+        senderRole,
+        senderName: String(senderName).trim().slice(0, 60) || (isOwner ? 'مصطفى' : 'أسينات'),
+        text,
+        status: 'sent',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      'deadline-exceeded',
+      'إرسال الرسالة'
+    );
     input.value = '';
     autoSizeTextarea();
     updateCharCount();
     closeEmojiPanel();
     requestAnimationFrame(() => scrollMessagesToBottom(true));
   } catch (error) {
-    showChatNotice('تعذّر إرسال الرسالة حالياً. تحقق من الاتصال وحاول مجدداً.', 'error');
+    const code = getRawErrorCode(error);
+    showChatNotice(
+      code === 'permission-denied'
+        ? 'رفضت قواعد الأمان إرسال الرسالة. تأكدي من ربط الحساب بالغرفة.'
+        : `تعذّر إرسال الرسالة حالياً (${code.toUpperCase()}). تحققي من الاتصال وحاولي مجدداً.`,
+      'error'
+    );
     try {
       handleFirestoreError(error, OperationType.CREATE, MSGS_PATH);
     } catch (_logged) {}
@@ -619,9 +854,15 @@ async function handleDeleteMessage(msgId) {
   pendingDeleteMsgId = null;
   if (deleteTimer) clearTimeout(deleteTimer);
   try {
-    await deleteDoc(doc(fb.db, 'conversations', CONV_ID, 'messages', msgId));
+    await withTimeout(
+      deleteDoc(doc(fb.db, 'conversations', CONV_ID, 'messages', msgId)),
+      WRITE_TIMEOUT_MS,
+      'deadline-exceeded',
+      'حذف الرسالة'
+    );
   } catch (error) {
-    showChatNotice('تعذّر حذف الرسالة.', 'error');
+    const code = getRawErrorCode(error);
+    showChatNotice(`تعذّر حذف الرسالة (${code.toUpperCase()}).`, 'error');
     try {
       handleFirestoreError(error, OperationType.DELETE, `${MSGS_PATH}/${msgId}`);
     } catch (_logged) {}
@@ -709,6 +950,8 @@ function renderRoomState(room, user) {
 
   if (isInvitedClaimer) {
     cleanupMsgsListener();
+    clearTimers();
+    setChatState(ChatState.READY);
     setOnlyPanel('chatPartnerClaimPanel');
     const titleEl = el('chatClaimTitle');
     const descEl = el('chatClaimDesc');
@@ -721,12 +964,12 @@ function renderRoomState(room, user) {
 
   if (!isOwner && !isPartner) {
     cleanupMsgsListener();
-    setOnlyPanel('chatUnauthorizedPanel');
-    const msgEl = el('chatUnauthEmail');
-    if (msgEl) msgEl.textContent = user.email || '';
+    showUnauthorizedState(user.email || '');
     return;
   }
 
+  clearTimers();
+  setChatState(ChatState.READY);
   setOnlyPanel('chatRoomPanel');
 
   const titleEl = el('chatRoomTitle');
@@ -999,36 +1242,43 @@ function closeLightbox() {
   if (img) img.setAttribute('src', '');
 }
 
-function attachRoomListener(user) {
+function attachRoomListener(user, flowId = authFlowSeq) {
   cleanupRoomListener();
   const roomRef = doc(fb.db, 'conversations', CONV_ID);
 
   roomUnsub = onSnapshot(
     roomRef,
     (snap) => {
+      if (flowId !== authFlowSeq) return;
+      clearTimers();
       if (!snap.exists()) {
         cleanupMsgsListener();
         currentRoom = null;
         if (isVerifiedOwner(user)) {
+          setChatState(ChatState.READY);
           setOnlyPanel('chatOwnerCreatePanel');
         } else {
-          setOnlyPanel('chatUnauthorizedPanel');
+          showUnauthorizedState(
+            user.email || '',
+            'الغرفة الخاصة لم يتم إنشاؤها بعد من حساب مصطفى، أو أن هذا الحساب غير مضاف في الدعوة.'
+          );
         }
         return;
       }
       renderRoomState(snap.data(), user);
     },
     (error) => {
+      if (flowId !== authFlowSeq) return;
       cleanupRoomListener();
       cleanupMsgsListener();
       currentRoom = null;
-      const code = error && error.code ? error.code : '';
-      if (code === 'permission-denied') {
-        setOnlyPanel('chatUnauthorizedPanel');
-        const msgEl = el('chatUnauthEmail');
-        if (msgEl) msgEl.textContent = user.email || '';
+      const info = describeErrorForPanel(error, 'room');
+      if (info.state === ChatState.PERMISSION_ERROR) {
+        showUnauthorizedState(user.email || '');
+      } else if (info.state === ChatState.UNAUTHENTICATED) {
+        showSignedOutState('انتهت صلاحية جلسة الدخول. يرجى تسجيل الدخول بحساب Google مجدداً.');
       } else {
-        showChatNotice('تعذّر تحديث حالة الغرفة حالياً. تأكد من الاتصال بالإنترنت وحاول مجدداً.', 'error');
+        showErrorPanel(info.state, info);
       }
       try {
         handleFirestoreError(error, OperationType.GET, CONV_PATH);
@@ -1038,9 +1288,12 @@ function attachRoomListener(user) {
 }
 
 async function handleAuthChange(user) {
+  const flowId = ++authFlowSeq;
+  hasReceivedAuthEvent = true;
   currentUser = user || null;
   currentRoom = null;
   ownerDetailsInitialized = false;
+  clearTimers();
   cleanupRoomListener();
   cleanupMsgsListener();
   clearUnread();
@@ -1048,42 +1301,102 @@ async function handleAuthChange(user) {
   renderSignedInIdentity(currentUser);
 
   if (!currentUser) {
-    setOnlyPanel('chatSignedOutPanel');
+    showSignedOutState();
     return;
   }
+
+  // Stage 2: Authenticated state recognized immediately
+  showLoadingState(
+    ChatState.AUTHENTICATED,
+    'تم التحقق من حسابج ✓',
+    `جارٍ التأكد من صلاحية الجلسة للحساب (${currentUser.email || 'حساب Google'})…`
+  );
 
   if (currentUser.emailVerified !== true) {
-    setOnlyPanel('chatUnauthorizedPanel');
-    showChatNotice('يجب استخدام حساب Google ببريد إلكتروني موثّق للدخول إلى الغرفة الخاصة.', 'error');
+    showUnauthorizedState(
+      currentUser.email || '',
+      'يجب استخدام حساب Google ببريد إلكتروني موثّق للدخول إلى الغرفة الخاصة.'
+    );
+    showChatNotice('البريد الإلكتروني لهذا الحساب غير موثّق.', 'error');
     return;
   }
 
-  setOnlyPanel('chatLoadingPanel');
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    showErrorPanel(ChatState.CONNECTION_ERROR, {
+      icon: '📡',
+      title: 'لا يوجد اتصال بالإنترنت',
+      desc: 'تم التعرف على حسابج، لكن تعذّر فتح غرفة المحادثة لعدم وجود اتصال بالإنترنت. أعيدي الاتصال واضغطي إعادة المحاولة.',
+      code: 'OFFLINE',
+      showSignOut: true,
+    });
+    return;
+  }
+
+  try {
+    await ensureFreshToken(currentUser, AUTH_INIT_TIMEOUT_MS);
+  } catch (tokenErr) {
+    if (flowId !== authFlowSeq) return;
+    const info = describeErrorForPanel(tokenErr, 'auth');
+    if (info.state === ChatState.UNAUTHENTICATED) {
+      showSignedOutState('انتهت صلاحية الجلسة. يرجى تسجيل الدخول بحساب Google مجدداً.');
+    } else {
+      showErrorPanel(info.state, info);
+    }
+    return;
+  }
+
+  if (flowId !== authFlowSeq) return;
+
+  // Stage 3: Loading room from Firestore with strict timeout
+  showLoadingState(
+    ChatState.LOADING_ROOM,
+    'جارٍ تحميل المحادثة…',
+    'يتم الآن الاتصال بغرفة «مصطفى ❤️ أسينات» الخاصة في Cloud Firestore.'
+  );
+
   const roomRef = doc(fb.db, 'conversations', CONV_ID);
 
   try {
-    const snap = await getDoc(roomRef);
+    const snap = await withTimeout(
+      getDoc(roomRef),
+      ROOM_FETCH_TIMEOUT_MS,
+      'deadline-exceeded',
+      'فتح غرفة المحادثة'
+    );
+    if (flowId !== authFlowSeq) return;
+
     if (!snap.exists()) {
+      clearTimers();
       if (isVerifiedOwner(currentUser)) {
+        setChatState(ChatState.READY);
         setOnlyPanel('chatOwnerCreatePanel');
       } else {
-        setOnlyPanel('chatUnauthorizedPanel');
-        const msgEl = el('chatUnauthEmail');
-        if (msgEl) msgEl.textContent = currentUser.email || '';
+        showUnauthorizedState(
+          currentUser.email || '',
+          'الغرفة الخاصة لم يتم إنشاؤها بعد من حساب مصطفى، أو أن هذا الحساب غير مضاف في الدعوة.'
+        );
       }
       return;
     }
+
     renderRoomState(snap.data(), currentUser);
-    attachRoomListener(currentUser);
+    attachRoomListener(currentUser, flowId);
   } catch (error) {
-    const code = error && error.code ? error.code : '';
-    if (code === 'permission-denied') {
-      setOnlyPanel('chatUnauthorizedPanel');
-      const msgEl = el('chatUnauthEmail');
-      if (msgEl) msgEl.textContent = currentUser.email || '';
+    if (flowId !== authFlowSeq) return;
+    const info = describeErrorForPanel(error, 'room');
+    if (info.state === ChatState.PERMISSION_ERROR) {
+      showUnauthorizedState(
+        currentUser.email || '',
+        isVerifiedOwner(currentUser)
+          ? 'رفضت قواعد الأمان قراءة الغرفة رغم استخدام بريد المالك. تأكدي من صلاحيات قاعدة البيانات.'
+          : 'المحادثة محصورة بحساب مصطفى وحساب أسينات المدعو فقط. تأكدي أن مصطفى أضاف نفس بريد Google الخاص بيج.'
+      );
+      const errNotice = isVerifiedOwner(currentUser) ? 'رمز الخطأ: PERMISSION_DENIED' : '';
+      if (errNotice) showChatNotice(errNotice, 'error');
+    } else if (info.state === ChatState.UNAUTHENTICATED) {
+      showSignedOutState('انتهت صلاحية الجلسة أو تم إلغاؤها. يرجى تسجيل الدخول بحساب Google مجدداً.');
     } else {
-      setOnlyPanel('chatSignedOutPanel');
-      showChatNotice('تعذّر الاتصال بقاعدة البيانات حالياً. تأكد من الإنترنت وأعد المحاولة.', 'error');
+      showErrorPanel(info.state, info);
     }
     try {
       handleFirestoreError(error, OperationType.GET, CONV_PATH);
@@ -1102,22 +1415,28 @@ async function handleCreateRoom() {
 
   const roomRef = doc(fb.db, 'conversations', CONV_ID);
   try {
-    await setDoc(roomRef, {
-      title: 'مصطفى ❤️ أسينات',
-      ownerUid: currentUser.uid,
-      ownerEmail: normalizeEmail(currentUser.email),
-      ownerName: 'مصطفى',
-      partnerUid: '',
-      partnerEmail: '',
-      partnerName: 'أسينات',
-      status: 'waiting_partner',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      setDoc(roomRef, {
+        title: 'مصطفى ❤️ أسينات',
+        ownerUid: currentUser.uid,
+        ownerEmail: normalizeEmail(currentUser.email),
+        ownerName: 'مصطفى',
+        partnerUid: '',
+        partnerEmail: '',
+        partnerName: 'أسينات',
+        status: 'waiting_partner',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      'deadline-exceeded',
+      'إنشاء الغرفة الخاصة'
+    );
     showChatNotice('تم إنشاء غرفة «رسائلنا ❤️» الخاصة بنجاح! أضف الآن بريد أسينات في Google لدعوتها.', 'success');
-    attachRoomListener(currentUser);
+    attachRoomListener(currentUser, authFlowSeq);
   } catch (error) {
-    showChatNotice('تعذّر إنشاء الغرفة الخاصة. تأكد من صلاحيات الحساب وحاول مجدداً.', 'error');
+    const code = getRawErrorCode(error);
+    showChatNotice(`تعذّر إنشاء الغرفة الخاصة (${code.toUpperCase()}). تأكد من صلاحيات الحساب والاتصال وحاول مجدداً.`, 'error');
     try {
       handleFirestoreError(error, OperationType.CREATE, CONV_PATH);
     } catch (_logged) {}
@@ -1161,15 +1480,20 @@ async function handleSaveInvite(e) {
 
   const roomRef = doc(fb.db, 'conversations', CONV_ID);
   try {
-    await updateDoc(roomRef, {
-      title: titleVal,
-      ownerName: ownerNameVal,
-      partnerName: partnerNameVal,
-      partnerEmail: emailVal,
-      partnerUid: nextPartnerUid,
-      status: nextStatus,
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      updateDoc(roomRef, {
+        title: titleVal,
+        ownerName: ownerNameVal,
+        partnerName: partnerNameVal,
+        partnerEmail: emailVal,
+        partnerUid: nextPartnerUid,
+        status: nextStatus,
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      'deadline-exceeded',
+      'حفظ الدعوة'
+    );
     showChatNotice(
       emailChanged
         ? (emailVal
@@ -1179,7 +1503,8 @@ async function handleSaveInvite(e) {
       'success'
     );
   } catch (error) {
-    showChatNotice('تعذّر حفظ الدعوة حالياً. تحقق من البريد المدخل واتصالك بالإنترنت.', 'error');
+    const code = getRawErrorCode(error);
+    showChatNotice(`تعذّر حفظ الدعوة حالياً (${code.toUpperCase()}). تحقق من البريد المدخل واتصالك بالإنترنت.`, 'error');
     try {
       handleFirestoreError(error, OperationType.UPDATE, CONV_PATH);
     } catch (_logged) {}
@@ -1211,17 +1536,23 @@ async function handleResetPartner() {
 
   const roomRef = doc(fb.db, 'conversations', CONV_ID);
   try {
-    await updateDoc(roomRef, {
-      partnerEmail: '',
-      partnerUid: '',
-      status: 'waiting_partner',
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      updateDoc(roomRef, {
+        partnerEmail: '',
+        partnerUid: '',
+        status: 'waiting_partner',
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      'deadline-exceeded',
+      'إلغاء ربط الشريك'
+    );
     const emailInput = el('chatPartnerEmailInput');
     if (emailInput) emailInput.value = '';
     showChatNotice('تم إلغاء ربط الحساب السابق فوراً. لا يمكنه قراءة الغرفة أو الدخول إليها بعد الآن.', 'success');
   } catch (error) {
-    showChatNotice('تعذّر إلغاء الربط حالياً.', 'error');
+    const code = getRawErrorCode(error);
+    showChatNotice(`تعذّر إلغاء الربط حالياً (${code.toUpperCase()}).`, 'error');
     try {
       handleFirestoreError(error, OperationType.UPDATE, CONV_PATH);
     } catch (_logged) {}
@@ -1238,14 +1569,20 @@ async function handleClaimPartner() {
 
   const roomRef = doc(fb.db, 'conversations', CONV_ID);
   try {
-    await updateDoc(roomRef, {
-      partnerUid: currentUser.uid,
-      status: 'active',
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      updateDoc(roomRef, {
+        partnerUid: currentUser.uid,
+        status: 'active',
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      'deadline-exceeded',
+      'قبول الدعوة'
+    );
     showChatNotice('أهلاً بيج! تم ربط حسابج بالغرفة الخاصة بنجاح ❤️', 'success');
   } catch (error) {
-    showChatNotice('تعذّر قبول الدعوة. تأكدي إنج مسجلة الدخول بنفس البريد الذي أضافه مصطفى.', 'error');
+    const code = getRawErrorCode(error);
+    showChatNotice(`تعذّر قبول الدعوة (${code.toUpperCase()}). تأكدي إنج مسجلة الدخول بنفس البريد الذي أضافه مصطفى.`, 'error');
     try {
       handleFirestoreError(error, OperationType.UPDATE, CONV_PATH);
     } catch (_logged) {}
@@ -1292,22 +1629,60 @@ async function handleSignOutClick() {
   setChatFullscreen(false);
   clearPendingImage();
   closeLightbox();
+  clearTimers();
   cleanupRoomListener();
   cleanupMsgsListener();
   currentRoom = null;
   clearUnread();
   showChatNotice('');
   try {
-    await logOut();
+    await withTimeout(logOut(), 8000, 'deadline-exceeded', 'تسجيل الخروج');
+    showSignedOutState();
   } catch (_e) {
     showChatNotice('تعذّر تسجيل الخروج حالياً.', 'error');
   }
+}
+
+async function handleRetryConnection() {
+  showChatNotice('');
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    showErrorPanel(ChatState.CONNECTION_ERROR, {
+      icon: '📡',
+      title: 'لا يوجد اتصال بالإنترنت',
+      desc: 'الجهاز غير متصل بالإنترنت حالياً. أعيدي الاتصال ثم اضغطي إعادة المحاولة.',
+      code: 'OFFLINE',
+      showSignOut: Boolean(currentUser),
+    });
+    return;
+  }
+
+  if (!fb) {
+    resetFirebaseInitCache();
+    await startFirebaseAuthFlow();
+    return;
+  }
+
+  if (fb.auth && fb.auth.currentUser) {
+    await handleAuthChange(fb.auth.currentUser);
+    return;
+  }
+
+  if (!hasReceivedAuthEvent) {
+    await startFirebaseAuthFlow();
+    return;
+  }
+
+  showSignedOutState();
 }
 
 function wireEvents() {
   const signInBtn = el('chatGoogleSignInBtn');
   const signOutBtn = el('chatSignOutBtn');
   const unauthSignOutBtn = el('chatUnauthSignOutBtn');
+  const errorSignOutBtn = el('chatErrorSignOutBtn');
+  const retryBtn = el('chatRetryBtn');
+  const loadingRetryBtn = el('chatLoadingRetryBtn');
+  const unauthRetryBtn = el('chatUnauthRetryBtn');
   const createBtn = el('chatCreateRoomBtn');
   const inviteForm = el('chatInviteForm');
   const copyLinkBtn = el('chatCopyInviteBtn');
@@ -1333,6 +1708,10 @@ function wireEvents() {
   if (signInBtn) signInBtn.addEventListener('click', handleSignInClick);
   if (signOutBtn) signOutBtn.addEventListener('click', handleSignOutClick);
   if (unauthSignOutBtn) unauthSignOutBtn.addEventListener('click', handleSignOutClick);
+  if (errorSignOutBtn) errorSignOutBtn.addEventListener('click', handleSignOutClick);
+  if (retryBtn) retryBtn.addEventListener('click', handleRetryConnection);
+  if (loadingRetryBtn) loadingRetryBtn.addEventListener('click', handleRetryConnection);
+  if (unauthRetryBtn) unauthRetryBtn.addEventListener('click', handleRetryConnection);
   if (createBtn) createBtn.addEventListener('click', handleCreateRoom);
   if (inviteForm) inviteForm.addEventListener('submit', handleSaveInvite);
   if (copyLinkBtn) copyLinkBtn.addEventListener('click', handleCopyInviteLink);
@@ -1400,12 +1779,42 @@ function wireEvents() {
     scrollBottomBtn.addEventListener('click', () => scrollMessagesToBottom(true));
   }
 
+  window.addEventListener('online', () => {
+    if (currentChatState === ChatState.CONNECTION_ERROR || currentChatState === ChatState.ROOM_ERROR) {
+      handleRetryConnection();
+    } else if (currentChatState === ChatState.READY && currentUser && currentRoom) {
+      showChatNotice('عاد الاتصال بالإنترنت ✓', 'success');
+      markPendingReceipts();
+    }
+  });
+
+  window.addEventListener('offline', () => {
+    if (
+      currentChatState === ChatState.CHECKING
+      || currentChatState === ChatState.AUTHENTICATED
+      || currentChatState === ChatState.LOADING_ROOM
+    ) {
+      showErrorPanel(ChatState.CONNECTION_ERROR, {
+        icon: '📡',
+        title: 'انقطع الاتصال بالإنترنت',
+        desc: 'لا يمكن إكمال التحقق أو فتح المحادثة بدون إنترنت. سيعود التحقق تلقائياً فور عودة الاتصال.',
+        code: 'OFFLINE',
+        showSignOut: Boolean(currentUser),
+      });
+    } else if (currentChatState === ChatState.READY) {
+      showChatNotice('أنتِ الآن بدون إنترنت — ستُرسل الرسائل فور عودة الاتصال.', 'error');
+    }
+  });
+
   window.addEventListener('asinat:viewchange', (e) => {
     const view = e.detail && e.detail.view;
     if (view === 'chat') {
       clearUnread();
       markPendingReceipts();
       requestAnimationFrame(() => scrollMessagesToBottom(false));
+      if (currentChatState === ChatState.CONNECTION_ERROR && navigator.onLine !== false) {
+        handleRetryConnection();
+      }
     } else if (isChatFullscreen) {
       setChatFullscreen(false);
     }
@@ -1419,19 +1828,75 @@ function wireEvents() {
   });
 }
 
+async function startFirebaseAuthFlow() {
+  showLoadingState(
+    ChatState.CHECKING,
+    'جارٍ التحقق من حسابج…',
+    'لحظات قليلة حتى نتأكد من حالة الدخول وربط الغرفة الخاصة.'
+  );
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    showErrorPanel(ChatState.CONNECTION_ERROR, {
+      icon: '📡',
+      title: 'لا يوجد اتصال بالإنترنت',
+      desc: 'يتعذّر التحقق من الحساب أو فتح غرفة المحادثة بدون اتصال بالإنترنت.',
+      code: 'OFFLINE',
+      showSignOut: false,
+    });
+    return;
+  }
+
+  try {
+    fb = await initFirebaseClient();
+  } catch (err) {
+    const info = describeErrorForPanel(err, 'init');
+    showErrorPanel(info.state, info);
+    return;
+  }
+
+  if (authUnsub) {
+    authUnsub();
+    authUnsub = null;
+  }
+  hasReceivedAuthEvent = false;
+
+  // Guard against onAuthStateChanged stalling silently (e.g. blocked storage / WebView / slow network)
+  authTimeoutTimer = setTimeout(() => {
+    if (!hasReceivedAuthEvent) {
+      showErrorPanel(ChatState.CONNECTION_ERROR, {
+        icon: '⏱️',
+        title: 'انتهت مهلة التحقق من الحساب',
+        desc: 'لم تستجب خدمة تسجيل الدخول في الوقت المتوقع. تحققي من الإنترنت أو إعدادات المتصفح ثم اضغطي إعادة المحاولة.',
+        code: 'AUTH_TIMEOUT',
+        showSignOut: false,
+      });
+    }
+  }, AUTH_INIT_TIMEOUT_MS);
+
+  try {
+    authUnsub = await subscribeAuth(
+      (user) => handleAuthChange(user),
+      (authErr) => {
+        hasReceivedAuthEvent = true;
+        const info = describeErrorForPanel(authErr, 'auth');
+        if (info.state === ChatState.UNAUTHENTICATED) {
+          showSignedOutState('تعذّر استعادة الجلسة السابقة. يرجى تسجيل الدخول بحساب Google.');
+        } else {
+          showErrorPanel(info.state, info);
+        }
+      }
+    );
+  } catch (err) {
+    const info = describeErrorForPanel(err, 'auth');
+    showErrorPanel(info.state, info);
+  }
+}
+
 async function initChatModule() {
   buildEmojiPicker();
   syncNotifyButton();
   wireEvents();
-  setOnlyPanel('chatLoadingPanel');
-
-  try {
-    fb = await initFirebaseClient();
-    await subscribeAuth(handleAuthChange);
-  } catch (_err) {
-    setOnlyPanel('chatSignedOutPanel');
-    showChatNotice('تعذّر تهيئة Firebase حالياً. تأكد من وجود firebase-applet-config.json والاتصال بالإنترنت.', 'error');
-  }
+  await startFirebaseAuthFlow();
 }
 
 if (document.readyState === 'loading') {
