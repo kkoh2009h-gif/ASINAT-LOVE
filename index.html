@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="light" data-font="normal">
+<html lang="ar" dir="rtl" data-theme="dark" data-font="normal">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fff8f8" id="metaThemeColor">
-  <meta name="description" content="عالم أسينات — تجربة رومانسية تفاعلية مخصصة من مصطفى إلى أسينات">
-  <meta property="og:title" content="عالم أسينات ❤️">
+  <meta name="theme-color" content="#0f0a16" id="metaThemeColor">
+  <meta name="description" content="ASINAT WORLD — عالم أسينات ❤️ عالم رومانسي خيالي تفاعلي من مصطفى إلى أسينات">
+  <meta property="og:title" content="ASINAT WORLD — عالم أسينات ❤️">
   <meta property="og:description" content="هذا المكان إلك وحدج يا أسينات، كل تفصيلة بيه معمولة بحب من مصطفى">
-  <title>عالم أسينات ❤️</title>
+  <title>ASINAT WORLD — عالم أسينات ❤️</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -15,54 +15,68 @@
     (function () {
       try {
         var raw = localStorage.getItem('asinat_world_settings_v1');
-        if (!raw) return;
-        var s = JSON.parse(raw);
-        if (s.theme === 'dark' || s.theme === 'light') {
-          document.documentElement.setAttribute('data-theme', s.theme);
-          var meta = document.getElementById('metaThemeColor');
-          if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#170f14' : '#fff8f8');
+        var theme = 'dark';
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s.theme === 'dark' || s.theme === 'light') theme = s.theme;
+          if (s.fontSize === 'small' || s.fontSize === 'normal' || s.fontSize === 'large') {
+            document.documentElement.setAttribute('data-font', s.fontSize);
+          }
         }
-        if (s.fontSize === 'small' || s.fontSize === 'normal' || s.fontSize === 'large') {
-          document.documentElement.setAttribute('data-font', s.fontSize);
-        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f0a16' : '#fdf7f9');
       } catch (_e) {}
     })();
   </script>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./fantasy.css">
 </head>
 <body>
-  <!-- Subtle floating hearts & petals layer -->
+  <!-- Atmospheric twinkling starfield & soft drifting petals -->
+  <div class="starfield-layer" id="starfieldLayer" aria-hidden="true"></div>
   <div class="effects-layer" id="effectsLayer" aria-hidden="true"></div>
 
-  <!-- ==================== Welcome Entry Screen ==================== -->
-  <section class="welcome-screen" id="welcomeScreen" aria-label="شاشة الترحيب">
-    <div class="welcome-card">
-      <div class="welcome-ornament" aria-hidden="true">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/>
-        </svg>
-      </div>
-      <p class="welcome-kicker">مفاجأة صغيرة من مصطفى</p>
-      <h1 class="welcome-title">عالم <span data-display-name>أسينات</span> ❤️</h1>
-      <div class="welcome-divider" aria-hidden="true"></div>
-      <p class="welcome-message" id="welcomePhrase">
-        هذا المكان إلك وحدج يا <span data-display-name>أسينات</span>، كل تفصيلة بيه معمولة بحب من مصطفى
-      </p>
-      <div class="welcome-actions">
-        <button type="button" class="btn btn-primary" id="enterWorldBtn">
-          ادخلي عالمج
-        </button>
-        <div class="welcome-quick-row">
-          <button type="button" class="icon-btn" id="welcomeThemeBtn" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">
-            <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-            <svg class="icon-sun hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </button>
-          <button type="button" class="icon-btn" id="welcomeMusicBtn" aria-label="تشغيل أو إيقاف الموسيقى الهادئة" aria-pressed="false" title="الموسيقى الهادئة">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </button>
+  <!-- ==================== 1. Cinematic Entry Gate ==================== -->
+  <section class="welcome-screen" id="welcomeScreen" aria-label="بوابة الدخول إلى عالم أسينات">
+    <div class="gate-shell">
+      <svg class="gate-arch-svg" viewBox="0 0 600 640" fill="none" aria-hidden="true">
+        <path d="M40 620 V290 C40 120 175 24 300 24 C425 24 560 120 560 290 V620" stroke="var(--gate-arch-stroke)" stroke-width="1.5"/>
+        <path d="M62 620 V295 C62 142 184 48 300 48 C416 48 538 142 538 295 V620" stroke="var(--gate-arch-stroke)" stroke-width="1" stroke-dasharray="4 6" opacity="0.7"/>
+        <circle cx="300" cy="24" r="5" fill="var(--gold)"/>
+        <circle cx="152" cy="84" r="2.5" fill="var(--star-color)" opacity="0.8"/>
+        <circle cx="448" cy="84" r="2.5" fill="var(--star-color)" opacity="0.8"/>
+      </svg>
+
+      <div class="welcome-card">
+        <div class="gate-crest" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-text);">
+            <path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/>
+          </svg>
         </div>
+        <p class="brand-world-kicker">ASINAT WORLD</p>
+        <h1 class="gate-title-row">عالم <span data-display-name>أسينات</span> ❤️</h1>
+        <p class="gate-meta">بوابة الدخول · هدية خاصة من مصطفى</p>
+        <div class="welcome-divider" aria-hidden="true"></div>
+        <p class="welcome-message" id="welcomePhrase">
+          هذا المكان إلك وحدج يا <span data-display-name>أسينات</span>، كل تفصيلة بيه معمولة بحب من مصطفى
+        </p>
+        <div class="welcome-actions">
+          <button type="button" class="btn btn-primary gate-enter-btn" id="enterWorldBtn">
+            ادخلي عالمج
+          </button>
+          <div class="welcome-quick-row">
+            <button type="button" class="icon-btn" id="welcomeThemeBtn" aria-label="تبديل الوضع الليلي والنهاري" title="سماء الليل / صباح الحديقة">
+              <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+              <svg class="icon-sun hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="welcomeMusicBtn" aria-label="تشغيل أو إيقاف النغمات الهادئة" aria-pressed="false" title="نغمات هادئة">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="welcome-footnote">افتحي البوابة واستكشفي حديقة الورود وسماء النجوم</p>
       </div>
-      <p class="welcome-footnote">إلى أجمل صدفة صارت بحياتي…</p>
     </div>
   </section>
 
@@ -70,18 +84,25 @@
   <div class="app-shell hidden" id="appShell">
     <header class="top-bar">
       <div class="top-bar-inner">
-        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="العودة إلى صفحة الترحيب">
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="العودة إلى بوابة الدخول">
+          <span class="brand-crest-dot" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/></svg>
+          </span>
           <span>عالم <span data-display-name>أسينات</span></span>
         </button>
 
-        <nav class="desktop-nav" aria-label="التنقل الرئيسي">
-          <button type="button" class="nav-link active" data-nav="home">الرئيسية</button>
-          <button type="button" class="nav-link" data-nav="messages">الرسائل</button>
-          <button type="button" class="nav-link" data-nav="mood">مشاعرج</button>
-          <button type="button" class="nav-link" data-nav="study">الدراسة</button>
-          <button type="button" class="nav-link" data-nav="gifts">المفاجآت</button>
+        <nav class="desktop-nav" aria-label="التنقل بين عوالم أسينات">
+          <button type="button" class="nav-link active" data-nav="home">العالم</button>
+          <button type="button" class="nav-link" data-nav="garden">الحديقة</button>
+          <button type="button" class="nav-link" data-nav="messages">البريد</button>
+          <button type="button" class="nav-link" data-nav="stars">النجوم</button>
+          <button type="button" class="nav-link" data-nav="music">الموسيقى</button>
+          <button type="button" class="nav-link" data-nav="gifts">الهدايا</button>
+          <button type="button" class="nav-link" data-nav="study">أحلامج</button>
           <button type="button" class="nav-link" data-nav="memories">الذكريات</button>
           <button type="button" class="nav-link" data-nav="covenant">العهد</button>
+          <button type="button" class="nav-link" data-nav="mood">مشاعرج</button>
+          <button type="button" class="nav-link" data-nav="finale">المفاجأة</button>
         </nav>
 
         <div class="top-actions">
@@ -120,57 +141,243 @@
           </div>
         </div>
 
-        <div class="quick-hub-grid" aria-label="أقسام عالم أسينات">
-          <button type="button" class="hub-tile" data-nav="messages">
-            <span class="hub-tile-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-            </span>
-            <span class="hub-tile-title">الرسائل الشخصية</span>
-            <span class="hub-tile-desc">رسالة اليوم، صباحيات، مساء وأظرف</span>
+        <div class="world-progress-card" aria-label="تقدم استكشاف العالم">
+          <div class="world-progress-head">
+            <span class="world-progress-title">رحلتج داخل عالم <span data-display-name>أسينات</span></span>
+            <span class="world-progress-meta" id="worldProgressMeta">0 من 9 عوالم تم استكشافها</span>
+          </div>
+          <div class="world-progress-track" aria-hidden="true">
+            <div class="world-progress-fill" id="worldProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="realm-map-grid" aria-label="خريطة أقسام عالم أسينات">
+          <button type="button" class="realm-tile featured" data-nav="garden">
+            <div class="realm-tile-top">
+              <span class="realm-num">01</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">🌹 الحديقة السحرية</span>
+            <span class="realm-tile-desc">8 ورود متوهجة، كل وردة تكشف رسالة من مصطفى</span>
           </button>
 
-          <button type="button" class="hub-tile" data-nav="mood">
-            <span class="hub-tile-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/></svg>
-            </span>
-            <span class="hub-tile-title">شلون تحسين اليوم؟</span>
-            <span class="hub-tile-desc">كلمات دافئة على قد شعورج الآن</span>
+          <button type="button" class="realm-tile" data-nav="messages">
+            <div class="realm-tile-top">
+              <span class="realm-num">02</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">💌 بريد مصطفى</span>
+            <span class="realm-tile-desc">رسائل حب وصباح ومساء وثلاثة أظرف سرية</span>
           </button>
 
-          <button type="button" class="hub-tile" data-nav="study">
-            <span class="hub-tile-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-            </span>
-            <span class="hub-tile-title">أنا أؤمن بيج</span>
-            <span class="hub-tile-desc">تشجيع هادئ، مؤقت دراسة وإنجازات</span>
+          <button type="button" class="realm-tile" data-nav="stars">
+            <div class="realm-tile-top">
+              <span class="realm-num">03</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">✨ سماء النجوم</span>
+            <span class="realm-tile-desc">كل نجمة مضيئة تخفي أمنية ودعوة خاصة</span>
           </button>
 
-          <button type="button" class="hub-tile" data-nav="gifts">
-            <span class="hub-tile-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
-            </span>
-            <span class="hub-tile-title">صندوق المفاجآت</span>
-            <span class="hub-tile-desc">هدايا مغلقة ومفاجأة أخيرة خاصة</span>
+          <button type="button" class="realm-tile" data-nav="music">
+            <div class="realm-tile-top">
+              <span class="realm-num">04</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">🎵 غرفة الموسيقى</span>
+            <span class="realm-tile-desc">أغنية خاصة مهداة إلج من مصطفى</span>
           </button>
 
-          <button type="button" class="hub-tile" data-nav="memories">
-            <span class="hub-tile-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </span>
-            <span class="hub-tile-title">تفاصيل ما ننساها</span>
-            <span class="hub-tile-desc">ذكريات مكتوبة نحفظها سوياً</span>
+          <button type="button" class="realm-tile" data-nav="gifts">
+            <div class="realm-tile-top">
+              <span class="realm-num">05</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">🎁 غرفة الهدايا</span>
+            <span class="realm-tile-desc">هدايا مغلقة تفتح وحدة وحدة بمفاجأة</span>
           </button>
 
-          <button type="button" class="hub-tile" data-nav="covenant">
-            <span class="hub-tile-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
-            </span>
-            <span class="hub-tile-title">عهد المحبة والاهتمام</span>
-            <span class="hub-tile-desc">وعود مصطفى وعقد الصباحيات</span>
+          <button type="button" class="realm-tile" data-nav="study">
+            <div class="realm-tile-top">
+              <span class="realm-num">06</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">📚 ركن أحلام <span data-display-name>أسينات</span></span>
+            <span class="realm-tile-desc">مؤقت دراسة، تشجيع وإنجازات بدون ضغط</span>
+          </button>
+
+          <button type="button" class="realm-tile" data-nav="memories">
+            <div class="realm-tile-top">
+              <span class="realm-num">07</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">📖 مكتبة الذكريات</span>
+            <span class="realm-tile-desc">تفاصيل مكتوبة نحفظها سوياً دون صور</span>
+          </button>
+
+          <button type="button" class="realm-tile" data-nav="covenant">
+            <div class="realm-tile-top">
+              <span class="realm-num">08</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">📜 عهد المحبة والاهتمام</span>
+            <span class="realm-tile-desc">وعود مصطفى وعقد الصباحيات</span>
+          </button>
+
+          <button type="button" class="realm-tile" data-nav="mood">
+            <div class="realm-tile-top">
+              <span class="realm-num">09</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">💗 شلون تحسين اليوم؟</span>
+            <span class="realm-tile-desc">مساحة صادقة ورسالة على قد شعورج</span>
+          </button>
+
+          <button type="button" class="realm-tile featured" data-nav="finale">
+            <div class="realm-tile-top">
+              <span class="realm-num">10</span>
+              <span class="realm-visited-mark"></span>
+            </div>
+            <span class="realm-tile-title">👑 المفاجأة النهائية</span>
+            <span class="realm-tile-desc">تفتح بعد استكشافج لكل عوالمج</span>
           </button>
         </div>
 
-        <!-- ==================== Special Musical Gift ==================== -->
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">أشياء أحبها بيج</h3>
+            <p class="card-desc">مو قائمة تنتهي، بس هاي شوية من الأشياء اللي تخليج مميزة بعيني:</p>
+            <div class="grid-3" style="margin-top: 16px;">
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">😊</span>ضحكتج</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">💗</span>طيبة قلبج</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">✨</span>تفاصيلج الصغيرة</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🌸</span>وجودج بحياتي</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🥹</span>اهتمامج</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🫶</span>إنتِ مثل ما إنتِ</div>
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
+            <div>
+              <h3 class="card-title">مفاجأة سرّية</h3>
+              <p class="card-desc">هاي الرسالة مخبّيها إلج من أول نسخة… اضغطي حتى تطلع.</p>
+            </div>
+            <div style="margin: 18px 0 6px;">
+              <button type="button" class="btn btn-soft" id="secretRevealBtn" aria-expanded="false" aria-controls="secretBox">
+                اكشفي المفاجأة
+              </button>
+            </div>
+            <div class="letter-reveal hidden" id="secretBox" style="text-align: center;">
+              إذا وصلتي لهنا، أريدج تعرفين إن ابتسامتج تسوى عندي هواية، وإنّي أتمنى أكون سبب ولو صغير بفرحتج. أحبج يا <span data-display-name>أسينات</span>. ❤️
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. VIEW: MAGICAL GARDEN ==================== -->
+      <section class="view-panel" id="view-garden" aria-labelledby="gardenHeading">
+        <div class="view-header">
+          <p class="view-kicker">ASINAT WORLD · الحديقة السحرية</p>
+          <h1 class="view-title" id="gardenHeading">الحديقة السحرية</h1>
+          <p class="view-subtitle">ثماني ورود متوهجة زرعتها إلج يا <span data-display-name>أسينات</span>… اضغطي على أي وردة حتى تتفتّح وتكشف لج رسالة من مصطفى.</p>
+        </div>
+
+        <div class="garden-sanctuary">
+          <div class="garden-progress-bar">
+            <p class="meta-line" id="gardenProgressText" style="margin-bottom: 6px;">تفتّحت 0 من 8 ورود سحرية</p>
+            <div class="progress-bar-track" aria-hidden="true">
+              <div class="progress-bar-fill" id="gardenProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="garden-grid" id="gardenGrid" aria-label="ورود الحديقة السحرية"></div>
+
+          <div class="rose-letter-panel hidden" id="roseLetterPanel" aria-live="polite">
+            <p class="meta-line" id="roseLetterKicker" style="margin-bottom: 4px;"></p>
+            <h2 class="rose-letter-title" id="roseLetterTitle"></h2>
+            <p class="rose-letter-body" id="roseLetterBody"></p>
+            <div class="letter-signature" style="margin-bottom: 14px;">— مصطفى</div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="roseNextBtn">الوردة التالية</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="roseCloseBtn">إغلاق</button>
+            </div>
+          </div>
+
+          <div class="garden-blessing hidden" id="gardenBlessing">
+            <h2 class="card-title">تفتّحت كل ورود حديقتج! 🌹</h2>
+            <p class="card-desc">لو أگدر، أخلي لج كل أيام السنة مزهرة بنفس هالجمال والهدوء… أحبج يا <span data-display-name>أسينات</span>.</p>
+          </div>
+        </div>
+
+        <div style="text-align: center;">
+          <button type="button" class="btn btn-ghost btn-sm" id="resetGardenBtn">إعادة تفتيح الورود من البداية</button>
+        </div>
+      </section>
+
+      <!-- ==================== 4. VIEW: STARRY SKY ==================== -->
+      <section class="view-panel" id="view-stars" aria-labelledby="starsHeading">
+        <div class="view-header">
+          <p class="view-kicker">ASINAT WORLD · سماء الأمنيات</p>
+          <h1 class="view-title" id="starsHeading">سماء النجوم</h1>
+          <p class="view-subtitle">كل نجمة تلمع هنا تخفي أمنية ودعوة صادقة من مصطفى لـ <span data-display-name>أسينات</span>… وتكدرين تطلقين أمنياتج الخاصة للسماء.</p>
+        </div>
+
+        <div class="star-sky-stage" id="starSkyStage">
+          <div class="shooting-layer" id="shootingLayer" aria-hidden="true"></div>
+          <svg class="constellation-lines" viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="85,70 210,48 345,95 490,52 520,175 310,205 120,180 85,70" fill="none" stroke="rgba(246,224,174,0.22)" stroke-width="1.2" stroke-dasharray="4 6"/>
+          </svg>
+
+          <div class="sky-top-meta">
+            <p class="sky-progress-text" id="skyProgressText">اكتشفتي 0 من 6 نجوم أمنيات</p>
+            <button type="button" class="btn btn-soft btn-sm sky-meteor-btn" id="launchMeteorBtn">أطلقي شهاباً مضيئاً ✨</button>
+          </div>
+
+          <div class="sky-constellation-grid" id="skyConstellationGrid" aria-label="نجوم الأمنيات"></div>
+          <div class="sky-wish-panel hidden" id="skyWishPanel" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">أطلقي أمنية جديدة للسماء</h2>
+          <p class="card-desc" style="margin-bottom: 14px;">اكتبي أي أمنية أو دعوة أو حلم ببالج، وراح تتحول إلى نجمة مضيئة محفوظة بسمائج.</p>
+          <form id="customWishForm">
+            <div class="wish-form-row">
+              <div>
+                <label class="field-label" for="wishTitleInput">اسم النجمة</label>
+                <input class="input" type="text" id="wishTitleInput" maxlength="50" required placeholder="مثلاً: أمنية تخرجي">
+              </div>
+              <div>
+                <label class="field-label" for="wishCategorySelect">نوعها</label>
+                <select class="select" id="wishCategorySelect">
+                  <option value="أمنية">أمنية</option>
+                  <option value="دعوة">دعوة</option>
+                  <option value="حلم قريب">حلم قريب</option>
+                  <option value="رسالة للمستقبل">رسالة للمستقبل</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="field-label" for="wishBodyInput">الأمنية</label>
+              <textarea class="textarea" id="wishBodyInput" maxlength="400" required placeholder="اكتبي أمنيتج بكل حب وهدوء…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">أطلقي النجمة للسماء</button>
+          </form>
+        </div>
+
+        <div class="card hidden" id="customWishesCard">
+          <h2 class="card-title">نجومج الخاصة</h2>
+          <div class="custom-wishes-grid" id="customWishesGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. VIEW: MUSIC ROOM ==================== -->
+      <section class="view-panel" id="view-music" aria-labelledby="musicRoomHeading">
+        <div class="view-header">
+          <p class="view-kicker">ASINAT WORLD · لحن خاص إلج</p>
+          <h1 class="view-title" id="musicRoomHeading">غرفة الموسيقى</h1>
+          <p class="view-subtitle">اهدي روحج دقايق هدوء مع الأغنية اللي اختارها مصطفى خصيصاً إلج — تشتغل بهدوء حتى لو تنقلتي بين باقي العوالم.</p>
+        </div>
+
         <section class="card song-gift-section" id="songGiftSection" aria-labelledby="songGiftHeading">
           <div class="song-gift-header">
             <p class="view-kicker">هدية موسيقية خاصة</p>
@@ -216,10 +423,18 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                     <span>إعادة تشغيل</span>
                   </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="songLoopBtn" aria-pressed="false" aria-label="تفعيل أو إيقاف تكرار الأغنية">
+                    <span>تكرار</span>
+                  </button>
                 </div>
-                <div class="audio-track-info">
-                  <span class="audio-track-name">أغنية خاصة لـ <span data-display-name>أسينات</span></span>
-                  <span class="audio-track-status" id="songStatusText">جاهزة للتشغيل وقت ما تحبين</span>
+                <div class="audio-track-meta">
+                  <div class="audio-eq" id="songEqualizer" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="audio-track-info">
+                    <span class="audio-track-name">أغنية خاصة لـ <span data-display-name>أسينات</span></span>
+                    <span class="audio-track-status" id="songStatusText">جاهزة للتشغيل وقت ما تحبين</span>
+                  </div>
                 </div>
               </div>
 
@@ -243,33 +458,36 @@
           </div>
         </section>
 
-        <div class="grid-2">
-          <div class="card">
-            <h3 class="card-title">أشياء أحبها بيج</h3>
-            <p class="card-desc">مو قائمة تنتهي، بس هاي شوية من الأشياء اللي تخليج مميزة بعيني:</p>
-            <div class="grid-3" style="margin-top: 16px;">
-              <div class="reason-item"><span class="reason-icon" aria-hidden="true">😊</span>ضحكتج</div>
-              <div class="reason-item"><span class="reason-icon" aria-hidden="true">💗</span>طيبة قلبج</div>
-              <div class="reason-item"><span class="reason-icon" aria-hidden="true">✨</span>تفاصيلج الصغيرة</div>
-              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🌸</span>وجودج بحياتي</div>
-              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🥹</span>اهتمامج</div>
-              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🫶</span>إنتِ مثل ما إنتِ</div>
-            </div>
+        <div class="card">
+          <h2 class="card-title">وضع الاستماع الهادئ</h2>
+          <p class="card-desc" style="margin-bottom: 14px;">الأغنية تبقى تشتغل بهدوء حتى لو انتقلتي لتصفح باقي العوالم:</p>
+          <div class="listen-links-grid">
+            <button type="button" class="btn btn-soft btn-sm" data-nav="garden">🌹 الحديقة السحرية</button>
+            <button type="button" class="btn btn-soft btn-sm" data-nav="stars">✨ سماء النجوم</button>
+            <button type="button" class="btn btn-soft btn-sm" data-nav="study">📚 ركن أحلامج</button>
+            <button type="button" class="btn btn-soft btn-sm" data-nav="memories">📖 مكتبة الذكريات</button>
           </div>
+        </div>
+      </section>
 
-          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
-            <div>
-              <h3 class="card-title">مفاجأة سرّية</h3>
-              <p class="card-desc">هاي الرسالة مخبّيها إلج من أول نسخة… اضغطي حتى تطلع.</p>
-            </div>
-            <div style="margin: 18px 0 6px;">
-              <button type="button" class="btn btn-soft" id="secretRevealBtn" aria-expanded="false" aria-controls="secretBox">
-                اكشفي المفاجأة
-              </button>
-            </div>
-            <div class="letter-reveal hidden" id="secretBox" style="text-align: center;">
-              إذا وصلتي لهنا، أريدج تعرفين إن ابتسامتج تسوى عندي هواية، وإنّي أتمنى أكون سبب ولو صغير بفرحتج. أحبج يا <span data-display-name>أسينات</span>. ❤️
-            </div>
+      <!-- ==================== 10. VIEW: GRAND FINALE ==================== -->
+      <section class="view-panel" id="view-finale" aria-labelledby="finaleTitle">
+        <div class="finale-vault">
+          <div class="finale-crest" id="finaleCrest" aria-hidden="true">🔒</div>
+          <h1 class="view-title" id="finaleTitle">المفاجأة النهائية</h1>
+          <p class="view-subtitle" id="finaleDesc" style="margin: 0 auto;">تفتح تلقائياً بعد استكشاف كل العوالم.</p>
+
+          <div class="finale-checklist" id="finaleChecklist" aria-label="قائمة العوالم المستكشفة"></div>
+
+          <button type="button" class="btn btn-primary" id="finaleRevealBtn" disabled>
+            افتحي المفاجأة الكبرى
+          </button>
+
+          <div class="finale-grand-message hidden" id="finaleGrandMessage" aria-live="polite">
+            <p>
+              يا <span data-display-name>أسينات</span>، إذا وصلتي لهنا معناه مرّيتي بكل زاوية بهالعالم الصغير اللي سويته إلك. الحقيقة إن كل هاي الورود والنجوم والأغاني والرسائل مو إلا محاولة بسيطة حتى أگولج شغلة وحدة: إنتِ أجمل إنسانة دخلت حياتي، وأتمنى تبقين بخير وفرحانة ومطمئنة بكل أيامج الجاية. ❤️
+            </p>
+            <div class="letter-signature" style="margin-top: 14px;">دائماً وأبداً — مصطفى</div>
           </div>
         </div>
       </section>
@@ -289,6 +507,7 @@
             <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px;">
               <button type="button" class="btn btn-primary btn-sm" id="randomMessageBtn">اسحبي رسالة عشوائية</button>
               <button type="button" class="btn btn-soft btn-sm" id="showMorningTodayBtn">صباحج ورد اليوم</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copyDailyMsgBtn">نسخ الرسالة</button>
             </div>
             <div class="letter-reveal hidden" id="randomMessageBox" aria-live="polite" style="text-align: center;"></div>
           </div>
@@ -297,6 +516,7 @@
         <div class="card">
           <h2 class="card-title" style="text-align: center;">ثلاث ظروف… وثلاث مفاجآت</h2>
           <p class="card-desc" style="text-align: center;">كل ظرف بيه كلام من مصطفى — تكدرين تفتحينهم كلهم وترجعين تقرينهم بأي وقت.</p>
+          <p class="meta-line" id="envelopesProgressText" style="text-align: center; margin-top: 6px; margin-bottom: 0;">تم فتح 0 من 3 ظروف</p>
           <div class="envelopes-grid" id="envelopesGrid">
             <button type="button" class="envelope-btn" data-env-id="1" aria-expanded="false">
               <span class="envelope-glyph" aria-hidden="true">✉️</span>
@@ -320,6 +540,7 @@
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-msg-cat="evening">رسائل المساء</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-msg-cat="support">تشجيع ودعم</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-msg-cat="missing">اشتياق واهتمام</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-msg-cat="favorites">المفضلة</button>
           </div>
           <div class="message-list" id="messageCategoryList" aria-live="polite"></div>
         </div>
@@ -647,34 +868,58 @@
       <p>حتى تبقين تبتسمين… ❤️ · <button type="button" data-nav="covenant" style="background:none;border:0;color:var(--accent-text);font-weight:700;padding:2px 4px;text-decoration:underline;">عهد المحبة</button></p>
     </footer>
 
-    <!-- Mobile Bottom Navigation (6 concise destinations, <=15% height combined with header) -->
+    <!-- Mobile Bottom Navigation (6 thumb-friendly controls, <=15% height combined with header) -->
     <nav class="bottom-nav" aria-label="التنقل السريع على الهاتف">
       <button type="button" class="bottom-nav-item active" data-nav="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
-        <span>الرئيسية</span>
+        <span>العالم</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav="garden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9M12 13c-3 0-5-2.5-5-5.5C7 4.5 9.5 2 12 2s5 2.5 5 5.5C17 10.5 15 13 12 13Z"/><path d="M12 17c-2.5 0-4.5-1.5-5.5-3.5M12 17c2.5 0 4.5-1.5 5.5-3.5"/></svg>
+        <span>الحديقة</span>
       </button>
       <button type="button" class="bottom-nav-item" data-nav="messages">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-        <span>الرسائل</span>
+        <span>البريد</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-nav="mood">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/></svg>
-        <span>مشاعرج</span>
-      </button>
-      <button type="button" class="bottom-nav-item" data-nav="study">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-        <span>الدراسة</span>
+      <button type="button" class="bottom-nav-item" data-nav="music">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>الموسيقى</span>
       </button>
       <button type="button" class="bottom-nav-item" data-nav="gifts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/></svg>
-        <span>المفاجآت</span>
+        <span>الهدايا</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-nav="memories">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span>الذكريات</span>
+      <button type="button" class="bottom-nav-item" id="openRealmsSheetBtn" aria-haspopup="dialog" aria-controls="realmsSheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>الأقسام</span>
       </button>
     </nav>
   </div>
+
+  <!-- ==================== Mobile Realms Bottom Sheet ==================== -->
+  <div class="realms-sheet-backdrop" id="realmsSheetBackdrop"></div>
+  <aside class="realms-sheet" id="realmsSheet" role="dialog" aria-modal="true" aria-labelledby="realmsSheetTitle" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h2 id="realmsSheetTitle">أقسام عالم <span data-display-name>أسينات</span></h2>
+      <button type="button" class="icon-btn" id="closeRealmsSheetBtn" aria-label="إغلاق القائمة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-grid">
+      <button type="button" class="sheet-realm-btn" data-nav="garden">🌹 الحديقة السحرية</button>
+      <button type="button" class="sheet-realm-btn" data-nav="messages">💌 بريد مصطفى</button>
+      <button type="button" class="sheet-realm-btn" data-nav="stars">✨ سماء النجوم</button>
+      <button type="button" class="sheet-realm-btn" data-nav="music">🎵 غرفة الموسيقى</button>
+      <button type="button" class="sheet-realm-btn" data-nav="gifts">🎁 غرفة الهدايا</button>
+      <button type="button" class="sheet-realm-btn" data-nav="study">📚 ركن أحلامج</button>
+      <button type="button" class="sheet-realm-btn" data-nav="memories">📖 مكتبة الذكريات</button>
+      <button type="button" class="sheet-realm-btn" data-nav="covenant">📜 عهد المحبة</button>
+      <button type="button" class="sheet-realm-btn" data-nav="mood">💗 شلون تحسين اليوم؟</button>
+      <button type="button" class="sheet-realm-btn" data-nav="finale">👑 المفاجأة النهائية</button>
+    </div>
+  </aside>
 
   <!-- ==================== Settings Drawer ==================== -->
   <div class="drawer-backdrop" id="settingsBackdrop"></div>
@@ -751,8 +996,19 @@
     </div>
   </aside>
 
+  <!-- Compact floating mini-player (visible only while the gifted song is playing outside Music Room) -->
+  <div class="mini-player-bar hidden" id="miniPlayerBar" role="region" aria-label="شريط تشغيل الأغنية">
+    <button type="button" class="mini-player-toggle" id="miniPlayerToggleBtn" aria-label="إيقاف أو تشغيل الأغنية">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <button type="button" class="mini-player-title" id="miniPlayerJumpBtn">
+      <span>🎵 أغنية أسينات تُعزف الآن</span>
+    </button>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./app.js" defer></script>
+  <script src="./fantasy.js" defer></script>
 </body>
 </html>

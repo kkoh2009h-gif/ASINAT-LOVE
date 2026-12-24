@@ -8,11 +8,12 @@
     memories: 'asinat_world_memories_v1',
     gifts: 'asinat_world_gifts_v1',
     signature: 'asinat_world_signature_v1',
+    favMessages: 'asinat_world_fav_messages_v1',
   };
 
   const DEFAULT_SETTINGS = {
     displayName: 'أسينات',
-    theme: 'light',
+    theme: 'dark',
     fontSize: 'normal',
     effectsEnabled: true,
     volume: 45,
@@ -549,7 +550,7 @@
   }
 
   function switchView(viewName, scrollTop = true) {
-    const valid = ['home', 'messages', 'mood', 'study', 'gifts', 'memories', 'covenant'];
+    const valid = ['home', 'garden', 'messages', 'stars', 'music', 'gifts', 'study', 'memories', 'covenant', 'mood', 'finale'];
     const target = valid.includes(viewName) ? viewName : 'home';
     appState.activeView = target;
     saveState();
@@ -564,6 +565,7 @@
     if (target === 'covenant') {
       requestAnimationFrame(resizeSignatureCanvas);
     }
+    window.dispatchEvent(new CustomEvent('asinat:viewchange', { detail: { view: target } }));
     if (scrollTop) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -622,8 +624,17 @@
     }
   }
 
+  let favMessages = readJSON(STORAGE_FAV_SAFE(), []);
+  function STORAGE_FAV_SAFE() { return STORAGE.favMessages; }
+  if (!Array.isArray(favMessages)) favMessages = [];
+
+  function saveFavMessages() {
+    writeJSON(STORAGE.favMessages, favMessages);
+  }
+
   function renderMessageCategory(cat) {
-    currentMsgCat = MESSAGE_CATEGORIES[cat] ? cat : 'morning';
+    const allowed = ['morning', 'evening', 'support', 'missing', 'favorites'];
+    currentMsgCat = allowed.includes(cat) ? cat : 'morning';
     const list = document.getElementById('messageCategoryList');
     if (!list) return;
     list.textContent = '';
@@ -635,15 +646,85 @@
       missing: 'اشتياق واهتمام',
     };
 
+    if (currentMsgCat === 'favorites') {
+      if (favMessages.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'ما حفظتي أي رسالة بالمفضلة بعد — اضغطي علامة القلب بجانب أي رسالة تحبيها.';
+        list.appendChild(empty);
+        return;
+      }
+      favMessages.forEach((entry) => {
+        const card = document.createElement('article');
+        card.className = 'message-card';
+
+        const head = document.createElement('div');
+        head.className = 'message-card-head';
+
+        const meta = document.createElement('div');
+        meta.className = 'message-card-meta';
+        meta.style.marginBottom = '0';
+        meta.textContent = `${labels[entry.cat] || 'رسالة'} · محفوظة بالمفضلة`;
+
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = 'fav-msg-btn';
+        favBtn.setAttribute('aria-pressed', 'true');
+        favBtn.setAttribute('aria-label', 'إزالة من المفضلة');
+        favBtn.textContent = '♥';
+        favBtn.addEventListener('click', () => {
+          favMessages = favMessages.filter((f) => f.key !== entry.key);
+          saveFavMessages();
+          renderMessageCategory('favorites');
+        });
+
+        head.append(meta, favBtn);
+        const body = document.createElement('p');
+        body.textContent = personalize(entry.text);
+        card.append(head, body);
+        list.appendChild(card);
+      });
+      return;
+    }
+
     MESSAGE_CATEGORIES[currentMsgCat].forEach((msg, idx) => {
+      const key = `${currentMsgCat}-${idx}`;
+      const isFav = favMessages.some((f) => f.key === key);
+
       const card = document.createElement('article');
       card.className = 'message-card';
+
+      const head = document.createElement('div');
+      head.className = 'message-card-head';
+
       const meta = document.createElement('div');
       meta.className = 'message-card-meta';
+      meta.style.marginBottom = '0';
       meta.textContent = `${labels[currentMsgCat]} · ${idx + 1}`;
+
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = 'fav-msg-btn';
+      favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+      favBtn.setAttribute('aria-label', isFav ? 'إزالة من المفضلة' : 'حفظ بالمفضلة');
+      favBtn.textContent = isFav ? '♥' : '♡';
+      favBtn.addEventListener('click', () => {
+        const exists = favMessages.some((f) => f.key === key);
+        if (exists) {
+          favMessages = favMessages.filter((f) => f.key !== key);
+          showToast('تمت الإزالة من المفضلة');
+        } else {
+          favMessages.unshift({ key, cat: currentMsgCat, text: msg });
+          showToast('تم حفظ الرسالة بالمفضلة ❤️');
+        }
+        saveFavMessages();
+        renderMessageCategory(currentMsgCat);
+      });
+
+      head.append(meta, favBtn);
       const body = document.createElement('p');
       body.textContent = personalize(msg);
-      card.append(meta, body);
+      card.append(head, body);
       list.appendChild(card);
     });
   }
@@ -654,6 +735,11 @@
       const opened = appState.openedEnvelopes.includes(id);
       btn.classList.toggle('opened', opened);
     });
+    const prog = document.getElementById('envelopesProgressText');
+    if (prog) {
+      const count = ['1', '2', '3'].filter((id) => appState.openedEnvelopes.includes(id)).length;
+      prog.textContent = `تم فتح ${count} من 3 ظروف`;
+    }
   }
 
   function setupMessagesHandlers() {
@@ -681,6 +767,21 @@
       box.textContent = personalize(morning[Math.abs(idx)]);
       box.classList.remove('hidden');
     });
+
+    const copyBtn = document.getElementById('copyDailyMsgBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const text = document.getElementById('dailyLoveText').textContent || '';
+        if (!text) return;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('تم نسخ رسالة اليوم ❤️'))
+            .catch(() => showToast('حددي النص وانسخيه يدوياً'));
+        } else {
+          showToast('حددي النص وانسخيه يدوياً');
+        }
+      });
+    }
 
     document.querySelectorAll('#messageTabs .tab-btn').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -1547,6 +1648,19 @@
 
     audio.volume = 0.8;
 
+    const eqEl = document.getElementById('songEqualizer');
+    const loopBtn = document.getElementById('songLoopBtn');
+    const miniBar = document.getElementById('miniPlayerBar');
+    const miniToggleBtn = document.getElementById('miniPlayerToggleBtn');
+    const miniJumpBtn = document.getElementById('miniPlayerJumpBtn');
+
+    function syncMiniBar() {
+      if (!miniBar) return;
+      const playing = !audio.paused && !audio.ended;
+      const inMusicRoom = appState.activeView === 'music';
+      miniBar.classList.toggle('hidden', !playing || inMusicRoom);
+    }
+
     function syncPlayUI() {
       const playing = !audio.paused && !audio.ended;
       playPauseBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
@@ -1554,7 +1668,34 @@
       playPauseBtn.querySelector('.song-icon-play').classList.toggle('hidden', playing);
       playPauseBtn.querySelector('.song-icon-pause').classList.toggle('hidden', !playing);
       cardBtn.classList.toggle('playing', playing);
+      if (eqEl) eqEl.classList.toggle('active', playing && settings.effectsEnabled !== false);
+      syncMiniBar();
     }
+
+    if (loopBtn) {
+      loopBtn.addEventListener('click', () => {
+        audio.loop = !audio.loop;
+        loopBtn.setAttribute('aria-pressed', audio.loop ? 'true' : 'false');
+        loopBtn.classList.toggle('btn-soft', audio.loop);
+        loopBtn.classList.toggle('btn-ghost', !audio.loop);
+        showToast(audio.loop ? 'تم تفعيل تكرار الأغنية' : 'تم إيقاف التكرار');
+      });
+    }
+
+    if (miniToggleBtn) {
+      miniToggleBtn.addEventListener('click', () => {
+        if (!audio.paused) audio.pause();
+      });
+    }
+
+    if (miniJumpBtn) {
+      miniJumpBtn.addEventListener('click', () => {
+        switchView('music', true);
+        openGiftCard(false);
+      });
+    }
+
+    window.addEventListener('asinat:viewchange', syncMiniBar);
 
     function syncVolumeUI() {
       const pct = audio.muted ? 0 : Math.round(audio.volume * 100);
@@ -1586,12 +1727,8 @@
 
     if (jumpBtn) {
       jumpBtn.addEventListener('click', () => {
-        switchView('home', false);
+        switchView('music', true);
         openGiftCard(false);
-        requestAnimationFrame(() => {
-          const section = document.getElementById('songGiftSection');
-          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
       });
     }
 
