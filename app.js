@@ -550,7 +550,7 @@
   }
 
   function switchView(viewName, scrollTop = true) {
-    const valid = ['home', 'garden', 'messages', 'stars', 'music', 'gifts', 'study', 'memories', 'covenant', 'mood', 'finale'];
+    const valid = ['home', 'garden', 'messages', 'stars', 'music', 'gifts', 'study', 'memories', 'covenant', 'together', 'mood', 'finale'];
     const target = valid.includes(viewName) ? viewName : 'home';
     appState.activeView = target;
     saveState();

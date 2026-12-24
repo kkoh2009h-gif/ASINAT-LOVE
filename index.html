@@ -101,6 +101,7 @@
           <button type="button" class="nav-link" data-nav="study">أحلامج</button>
           <button type="button" class="nav-link" data-nav="memories">الذكريات</button>
           <button type="button" class="nav-link" data-nav="covenant">العهد</button>
+          <button type="button" class="nav-link" data-nav="together">من يوم التقينا</button>
           <button type="button" class="nav-link" data-nav="mood">مشاعرج</button>
           <button type="button" class="nav-link" data-nav="finale">المفاجأة</button>
         </nav>
@@ -231,6 +232,15 @@
             </div>
             <span class="realm-tile-title">💗 شلون تحسين اليوم؟</span>
             <span class="realm-tile-desc">مساحة صادقة ورسالة على قد شعورج</span>
+          </button>
+
+          <button type="button" class="realm-tile featured" data-nav="together">
+            <div class="realm-tile-top">
+              <span class="realm-num">♥</span>
+              <span class="realm-visited-mark">دائم</span>
+            </div>
+            <span class="realm-tile-title">❤️ من يوم التقينا</span>
+            <span class="realm-tile-desc">عدادات زمنية حية منذ 10 ديسمبر 2026 بتوقيت العراق</span>
           </button>
 
           <button type="button" class="realm-tile featured" data-nav="finale">
@@ -489,6 +499,77 @@
             </p>
             <div class="letter-signature" style="margin-top: 14px;">دائماً وأبداً — مصطفى</div>
           </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: SINCE WE MET (من يوم التقينا) ==================== -->
+      <section class="view-panel" id="view-together" aria-labelledby="togetherHeading">
+        <div class="together-sanctuary">
+          <div class="together-sky-layer" id="togetherSkyLayer" aria-hidden="true"></div>
+
+          <div class="together-hero-inner">
+            <div class="together-heart-crest" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/></svg>
+            </div>
+            <p class="together-kicker">10 ديسمبر 2026 · بتوقيت العراق (Asia/Baghdad)</p>
+            <h1 class="together-title" id="togetherHeading">❤️ «من يوم التقينا»</h1>
+            <p class="together-subtitle">من 10 ديسمبر 2026 بدأت حكايتنا أنا و<span data-display-name>أسينات</span></p>
+            <p class="together-romantic-line">«كل يوم يمر، يكبر بقلبي مكانج»</p>
+            <p class="together-elapsed-clock" id="tgElapsedClock" aria-live="off">جارٍ حساب الوقت…</p>
+            <p class="together-state-note hidden" id="tgStateNote"></p>
+          </div>
+        </div>
+
+        <div class="together-counters-grid" aria-label="عدادات الوقت منذ يوم تعارفنا">
+          <article class="together-counter-card featured-day">
+            <span class="together-card-label">الأيام</span>
+            <div class="together-card-num" id="tgDaysVal">0</div>
+            <span class="together-card-unit" id="tgDaysUnit">يوم</span>
+            <p class="together-card-sub" id="tgDaysSub">مرّت على أول يوم جمعنا</p>
+          </article>
+
+          <article class="together-counter-card">
+            <span class="together-card-label">الأسابيع</span>
+            <div class="together-card-num" id="tgWeeksVal">0</div>
+            <span class="together-card-unit" id="tgWeeksUnit">أسبوع</span>
+            <p class="together-card-sub" id="tgWeeksSub">و 0 أيام متبقية</p>
+          </article>
+
+          <article class="together-counter-card">
+            <span class="together-card-label">الأشهر</span>
+            <div class="together-card-num" id="tgMonthsVal">0</div>
+            <span class="together-card-unit" id="tgMonthsUnit">شهر</span>
+            <p class="together-card-sub" id="tgMonthsSub">و 0 أيام متبقية</p>
+          </article>
+
+          <article class="together-counter-card">
+            <span class="together-card-label">السنوات</span>
+            <div class="together-card-num" id="tgYearsVal">0</div>
+            <span class="together-card-unit" id="tgYearsUnit">سنة</span>
+            <p class="together-card-sub" id="tgYearsSub">و 0 أشهر و 0 أيام</p>
+          </article>
+        </div>
+
+        <div class="together-dates-grid" aria-label="تاريخ البداية والوقت الحالي بتوقيت العراق">
+          <div class="card together-date-card">
+            <p class="together-date-kicker">تاريخ بداية التعارف</p>
+            <h2 class="together-date-main">الخميس، 10 ديسمبر 2026</h2>
+            <p class="together-date-meta">الساعة 00:00 · بتوقيت العراق (Asia/Baghdad)</p>
+          </div>
+
+          <div class="card together-date-card">
+            <p class="together-date-kicker">اليوم والوقت الآن (العراق)</p>
+            <h2 class="together-date-main" id="tgIraqDateNow">—</h2>
+            <p class="together-date-meta together-live-time" id="tgIraqTimeNow" aria-live="off">—</p>
+          </div>
+        </div>
+
+        <div class="card together-timeline-card">
+          <div class="together-tl-header">
+            <h2 class="card-title">محطات حكايتنا</h2>
+            <p class="card-desc">خط زمني صغير يبدأ من 10 ديسمبر 2026 ويحسب تلقائياً كل محطة مرّت أو جاية.</p>
+          </div>
+          <ol class="together-timeline" id="togetherTimeline"></ol>
         </div>
       </section>
 
@@ -916,6 +997,7 @@
       <button type="button" class="sheet-realm-btn" data-nav="study">📚 ركن أحلامج</button>
       <button type="button" class="sheet-realm-btn" data-nav="memories">📖 مكتبة الذكريات</button>
       <button type="button" class="sheet-realm-btn" data-nav="covenant">📜 عهد المحبة</button>
+      <button type="button" class="sheet-realm-btn" data-nav="together">❤️ من يوم التقينا</button>
       <button type="button" class="sheet-realm-btn" data-nav="mood">💗 شلون تحسين اليوم؟</button>
       <button type="button" class="sheet-realm-btn" data-nav="finale">👑 المفاجأة النهائية</button>
     </div>
@@ -1010,5 +1092,6 @@
 
   <script src="./app.js" defer></script>
   <script src="./fantasy.js" defer></script>
+  <script src="./together.js" defer></script>
 </body>
 </html>
