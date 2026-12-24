@@ -4,7 +4,7 @@
  * - Uses relative paths for full compatibility with GitHub Pages subpaths (/ASINAT-LOVE/).
  */
 
-const CACHE_NAME = 'asinat-world-shell-v3';
+const CACHE_NAME = 'asinat-world-shell-v5';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -15,6 +15,7 @@ const APP_SHELL_ASSETS = [
   './fantasy.js',
   './together.js',
   './pwa.js',
+  './bubbles.js',
   './manifest.webmanifest',
   './public/icons/icon.svg',
   './public/icons/icon-192.png',
