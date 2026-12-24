@@ -1,192 +1,758 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light" data-font="normal">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff1f5">
-<title>إلى أسينات ❤️</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
-:root{--pink:#e85d83;--deep:#a82f59;--cream:#fff8f7;--ink:#573442}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:'Cairo',sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#ffe0e9 0,transparent 30%),radial-gradient(circle at 90% 45%,#ffe8df 0,transparent 27%),linear-gradient(145deg,#fff8f7,#fff0f4);min-height:100vh;overflow-x:hidden}
-main{max-width:760px;margin:auto;padding:22px 17px 70px}.hero{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}.eyebrow{letter-spacing:2px;color:#b66a80;font-size:12px;font-weight:700}.heart{font-size:48px;filter:drop-shadow(0 8px 14px #e98ca566);animation:pulse 1.8s infinite}h1{font-size:clamp(38px,10vw,66px);line-height:1.25;margin:14px 0 5px;color:var(--deep);font-weight:900}.subtitle{font-size:17px;color:#916273;margin:0 0 26px}.btn{border:0;border-radius:999px;padding:13px 25px;background:linear-gradient(135deg,#ee7d9d,#c84370);color:white;font:700 15px 'Cairo';box-shadow:0 9px 22px #d65c8150;cursor:pointer;transition:.2s}.btn:active{transform:scale(.96)}.hint{font-size:12px;color:#ad8290;margin-top:14px}.section{background:#ffffffb8;border:1px solid #fff;border-radius:25px;padding:25px 21px;margin:18px 0;box-shadow:0 12px 35px #b64c6b12;backdrop-filter:blur(8px)}.section h2{color:var(--deep);font-size:23px;margin:0 0 12px}.section p{line-height:2;margin:0;color:#76515f}.letter{display:none;margin-top:20px;padding:20px;border-radius:18px;background:#fff5f7;border:1px dashed #e9a1b5;line-height:2.15;animation:rise .6s}.reasons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.reason{background:#fff4f6;border-radius:16px;padding:14px;text-align:center;color:#8b4b61;font-weight:700;font-size:14px}.reason span{display:block;font-size:23px;margin-bottom:5px}.secret{display:none;text-align:center;margin-top:15px;padding:20px;background:#fff0f4;border-radius:18px;line-height:2}.gift-box{transition:transform .35s ease}.gift-box.open{transform:rotate(-12deg) scale(1.16)}.gift-box:focus-visible{outline:3px solid #e85d83;outline-offset:8px;border-radius:18px}.contract{background:linear-gradient(135deg,#fff8f0,#fff0f3);border:1px solid #f2d2d8}.seal{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#c74468,#8f244a);color:#fff;font-weight:900;box-shadow:0 5px 15px #a82f5944;margin:8px}.footer{text-align:center;padding:35px 5px;color:#a66d80;font-size:13px}.floating{position:fixed;bottom:-30px;pointer-events:none;z-index:0;animation:float 8s linear forwards;opacity:.65}@keyframes pulse{50%{transform:scale(1.13)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes float{to{transform:translateY(-110vh) rotate(35deg);opacity:0}}@media(min-width:600px){main{padding-top:35px}.section{padding:30px}.reasons{grid-template-columns:repeat(3,1fr)}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8f8" id="metaThemeColor">
+  <meta name="description" content="عالم أسينات — تجربة رومانسية تفاعلية مخصصة من مصطفى إلى أسينات">
+  <meta property="og:title" content="عالم أسينات ❤️">
+  <meta property="og:description" content="هذا المكان إلك وحدج يا أسينات، كل تفصيلة بيه معمولة بحب من مصطفى">
+  <title>عالم أسينات ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('asinat_world_settings_v1');
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (s.theme === 'dark' || s.theme === 'light') {
+          document.documentElement.setAttribute('data-theme', s.theme);
+          var meta = document.getElementById('metaThemeColor');
+          if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#170f14' : '#fff8f8');
+        }
+        if (s.fontSize === 'small' || s.fontSize === 'normal' || s.fontSize === 'large') {
+          document.documentElement.setAttribute('data-font', s.fontSize);
+        }
+      } catch (_e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<main>
-<section class="hero">
-<div class="eyebrow">A LITTLE SURPRISE, MADE WITH LOVE</div>
-<div class="heart">♡</div>
-<h1>إلى أسينات</h1>
-<p class="subtitle">إلى أجمل صدفة صارت بحياتي… ❤️</p>
-<button class="btn" id="openBtn">افتحي مفاجأتج يا أسينات 💌</button>
-<div class="hint">حضّرت لج شي من كل گلبي</div>
-</section>
+  <!-- Subtle floating hearts & petals layer -->
+  <div class="effects-layer" id="effectsLayer" aria-hidden="true"></div>
 
-<section class="section" id="message">
-<h2>💌 رسالة إلج</h2>
-<p>مو لازم يكون أكو سبب حتى أگولج شكد إنتِ غالية… بس حبيت أخلي لج مكان صغير، كل ما تفتحينه تتذكرين إن أكو شخص يفكر بيج ويتمنى يشوف ابتسامتج.</p>
-<div class="letter" id="letter">
-يا أسينات،<br>
-يمكن ما أعرف أرتّب كل الكلام مثل ما أحسّه، بس أعرف إن وجودج يخلّي الأيام ألطف، وضحكتج من الأشياء اللي أتمنى تبقى بحياتي دائماً. هذا الموقع بسيط، بس كل تفصيلة بيه معمولة حتى أگولج: إنتِ مميزة عندي، وأحب أشوفج مبسوطة. ❤️<br>
-— مصطفى
-</div>
-</section>
+  <!-- ==================== Welcome Entry Screen ==================== -->
+  <section class="welcome-screen" id="welcomeScreen" aria-label="شاشة الترحيب">
+    <div class="welcome-card">
+      <div class="welcome-ornament" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/>
+        </svg>
+      </div>
+      <p class="welcome-kicker">مفاجأة صغيرة من مصطفى</p>
+      <h1 class="welcome-title">عالم <span data-display-name>أسينات</span> ❤️</h1>
+      <div class="welcome-divider" aria-hidden="true"></div>
+      <p class="welcome-message" id="welcomePhrase">
+        هذا المكان إلك وحدج يا <span data-display-name>أسينات</span>، كل تفصيلة بيه معمولة بحب من مصطفى
+      </p>
+      <div class="welcome-actions">
+        <button type="button" class="btn btn-primary" id="enterWorldBtn">
+          ادخلي عالمج
+        </button>
+        <div class="welcome-quick-row">
+          <button type="button" class="icon-btn" id="welcomeThemeBtn" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">
+            <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <svg class="icon-sun hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="welcomeMusicBtn" aria-label="تشغيل أو إيقاف الموسيقى الهادئة" aria-pressed="false" title="الموسيقى الهادئة">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="welcome-footnote">إلى أجمل صدفة صارت بحياتي…</p>
+    </div>
+  </section>
 
-<section class="section">
-<h2>🌷 أشياء أحبها بيج</h2>
-<p>مو قائمة تنتهي، بس هاي شوية من الأشياء اللي تخليج مميزة بعيني:</p>
-<div class="reasons">
-<div class="reason"><span>😊</span>ضحكتج</div>
-<div class="reason"><span>💗</span>طيبة قلبج</div>
-<div class="reason"><span>✨</span>تفاصيلج الصغيرة</div>
-<div class="reason"><span>🌸</span>وجودج بحياتي</div>
-<div class="reason"><span>🥹</span>اهتمامج</div>
-<div class="reason"><span>🫶</span>إنتِ مثل ما إنتِ</div>
-</div>
-</section>
+  <!-- ==================== Main App Shell ==================== -->
+  <div class="app-shell hidden" id="appShell">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="العودة إلى صفحة الترحيب">
+          <span>عالم <span data-display-name>أسينات</span></span>
+        </button>
 
-<section class="section">
-<h2>🎁 مفاجأة سرّية</h2>
-<p>هاي الرسالة مخبّيتها إلج… اضغطي حتى تطلع.</p>
-<div style="text-align:center;margin-top:15px"><button class="btn" id="secretBtn">اكشفي المفاجأة ❤️</button></div>
-<div class="secret" id="secret">إذا وصلتي لهنا، أريدج تعرفين إن ابتسامتج تسوى عندي هواية، وإنّي أتمنى أكون سبب ولو صغير بفرحتج. أحبج يا أسينات. ❤️</div>
-</section>
+        <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+          <button type="button" class="nav-link active" data-nav="home">الرئيسية</button>
+          <button type="button" class="nav-link" data-nav="messages">الرسائل</button>
+          <button type="button" class="nav-link" data-nav="mood">مشاعرج</button>
+          <button type="button" class="nav-link" data-nav="study">الدراسة</button>
+          <button type="button" class="nav-link" data-nav="gifts">المفاجآت</button>
+          <button type="button" class="nav-link" data-nav="memories">الذكريات</button>
+          <button type="button" class="nav-link" data-nav="covenant">العهد</button>
+        </nav>
 
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="headerMusicBtn" aria-label="تشغيل أو إيقاف الموسيقى الهادئة" aria-pressed="false" title="الموسيقى الهادئة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="headerThemeBtn" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <svg class="icon-sun hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="فتح الإعدادات" title="الإعدادات">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
 
-<section class="section" id="morning">
-<h2>☀️ صباحج ورد يا أسينات</h2>
-<p>كل يوم إلج كلمة حلوة… اضغطي حتى تعرفين رسالة اليوم.</p>
-<div style="text-align:center;margin-top:15px"><button class="btn" id="morningBtn">رسالة هذا اليوم 🌷</button></div>
-<div class="secret" id="morningMessage" aria-live="polite"></div>
-</section>
+    <main class="main-content" id="mainContent">
+      <!-- ==================== VIEW: HOME ==================== -->
+      <section class="view-panel active" id="view-home" aria-labelledby="homeHeading">
+        <div class="home-hero-card">
+          <p class="view-kicker" id="homeDateLabel"></p>
+          <h2 id="homeHeading">أهلاً بيج يا <span data-display-name>أسينات</span></h2>
+          <p>
+            مو لازم يكون أكو سبب حتى أگولج شكد إنتِ غالية… بس حبيت أخلي لج مكان صغير، كل ما تفتحينه تتذكرين إن أكو شخص يفكر بيج ويتمنى يشوف ابتسامتج.
+          </p>
+          <button type="button" class="btn btn-primary" id="openMainLetterBtn" aria-expanded="false" aria-controls="mainLetterBox">
+            افتحي رسالة مصطفى
+          </button>
+          <div class="letter-reveal hidden" id="mainLetterBox">
+            <p>
+              يا <span data-display-name>أسينات</span>،<br>
+              يمكن ما أعرف أرتّب كل الكلام مثل ما أحسّه، بس أعرف إن وجودج يخلّي الأيام ألطف، وضحكتج من الأشياء اللي أتمنى تبقى بحياتي دائماً. هذا الموقع بسيط، بس كل تفصيلة بيه معمولة حتى أگولج: إنتِ مميزة عندي، وأحب أشوفج مبسوطة. ❤️
+            </p>
+            <div class="letter-signature">— مصطفى</div>
+          </div>
+        </div>
 
+        <div class="quick-hub-grid" aria-label="أقسام عالم أسينات">
+          <button type="button" class="hub-tile" data-nav="messages">
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </span>
+            <span class="hub-tile-title">الرسائل الشخصية</span>
+            <span class="hub-tile-desc">رسالة اليوم، صباحيات، مساء وأظرف</span>
+          </button>
 
+          <button type="button" class="hub-tile" data-nav="mood">
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/></svg>
+            </span>
+            <span class="hub-tile-title">شلون تحسين اليوم؟</span>
+            <span class="hub-tile-desc">كلمات دافئة على قد شعورج الآن</span>
+          </button>
 
+          <button type="button" class="hub-tile" data-nav="study">
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </span>
+            <span class="hub-tile-title">أنا أؤمن بيج</span>
+            <span class="hub-tile-desc">تشجيع هادئ، مؤقت دراسة وإنجازات</span>
+          </button>
 
-<section class="section" id="mood">
-<h2>🌈 شنو شعورج هسه؟</h2>
-<p>اختاري الشعور الأقرب إلج، وخلي عندج رسالة صغيرة من مصطفى.</p>
-<div class="reasons" id="moodChoices">
-<button class="reason mood-choice" data-message="يا فرحة گلبي، أتمنى ضحكتج تبقى وما تفارق وجهج. استمتعي بيومج الحلو، وتستاهلين كل الفرح. ❤️"><span>🥰</span>فرحانة</button>
-<button class="reason mood-choice" data-message="إذا مشتاقتلي، فتره أكو قلب يتمنى يكون قريب منج ويسمع سوالفج. خلي هالرسالة حضن صغير لحد ما نلتقي. 💌"><span>🥺</span>مشتاقتلي</button>
-<button class="reason mood-choice" data-message="إذا زعلانة، لا تضغطين على نفسج حتى تبينين قوية. خذي وقتج، ومشاعرج مهمة وتستاهل تنسمع. أتمنى أگدر أخفف عنج ولو شويّة. 🤍"><span>😔</span>زعلانة</button>
-<button class="reason mood-choice" data-message="إنتِ تستاهلين الاهتمام مو بس بالمناسبات، تستاهلينه بكل يوم. أتمنى تحسين دائماً بقيمتج وبمكانتج الحلوة. 🫶"><span>💗</span>محتاجة اهتمام</button>
-</div>
-<div class="secret" id="moodMessage" aria-live="polite"></div>
-</section>
+          <button type="button" class="hub-tile" data-nav="gifts">
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+            </span>
+            <span class="hub-tile-title">صندوق المفاجآت</span>
+            <span class="hub-tile-desc">هدايا مغلقة ومفاجأة أخيرة خاصة</span>
+          </button>
 
-<section class="section" id="comfort">
-<h2>🫂 إذا يومج مو حلو</h2>
-<p>مو كل يوم لازم يكون مثالي… إذا تحسين اليوم ثقيل، خلي عندج هالكلمات.</p>
-<div style="text-align:center;margin-top:16px"><button class="btn" id="comfortBtn">أحتاج كلمة تطمّني 🤍</button></div>
-<div class="secret" id="comfortMessage" aria-live="polite">يا أسينات، خذي نفس عميق، وذكّري نفسج إن مو لازم تحلين كلشي هسه. إنتِ تستاهلين الراحة والهدوء، ومهما كان يومج صعب فهو يوم ويمر. لا تقسِين على نفسج، واهتمي بروحج شويّة. أتمنى من كل گلبي أشوفج بخير ومطمئنة. وإذا تحتاجين تحچين، أتمنى تلقين دائماً شخص يسمعج بقلبه قبل أذنه. 🤍<br><br>— مصطفى</div>
-</section>
+          <button type="button" class="hub-tile" data-nav="memories">
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <span class="hub-tile-title">تفاصيل ما ننساها</span>
+            <span class="hub-tile-desc">ذكريات مكتوبة نحفظها سوياً</span>
+          </button>
 
-<section class="section" id="little-note">
-<h2>💗 بطاقة صغيرة من مصطفى</h2>
-<p>كل ضغطة تطلع لج كلمة حلوة مختلفة… اختاري بطاقتج.</p>
-<div style="text-align:center;margin-top:16px"><button class="btn" id="noteBtn">اسحبي بطاقة ✨</button></div>
-<div class="secret" id="noteCard" aria-live="polite"></div>
-</section>
+          <button type="button" class="hub-tile" data-nav="covenant">
+            <span class="hub-tile-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+            </span>
+            <span class="hub-tile-title">عهد المحبة والاهتمام</span>
+            <span class="hub-tile-desc">وعود مصطفى وعقد الصباحيات</span>
+          </button>
+        </div>
 
-<section class="section" id="envelopes">
-<h2>💌 ثلاث ظروف… وثلاث مفاجآت</h2>
-<p>اختاري ظرف واحد وافتحيه، كل ظرف بيه كلام من مصطفى.</p>
-<div class="reasons">
-<button class="reason envelope" data-note="لو أگدر أهديج شي، أهديج عين تشوفين بيها نفس جمالج اللي أشوفه كل يوم. ❤️"><span>✉️</span>الظرف الأول</button>
-<button class="reason envelope" data-note="أحب التفاصيل البسيطة وياج؛ سوالفنا، ضحكتنا، وحتى كلمة صباح الخير منج. 🌸"><span>💌</span>الظرف الثاني</button>
-<button class="reason envelope" data-note="إذا مرّ عليج يوم مو حلو، تذكري أكو مصطفى يتمنى يشوفج بخير وفرحانة دائماً. 🫶"><span>💕</span>الظرف الثالث</button>
-</div>
-<div class="secret" id="envelopeMessage" aria-live="polite"></div>
-</section>
+        <!-- ==================== Special Musical Gift ==================== -->
+        <section class="card song-gift-section" id="songGiftSection" aria-labelledby="songGiftHeading">
+          <div class="song-gift-header">
+            <p class="view-kicker">هدية موسيقية خاصة</p>
+            <h2 class="song-gift-title" id="songGiftHeading">🎵 أغنية أهديها إلج يا <span data-display-name>أسينات</span></h2>
+          </div>
 
-<section class="section" id="gift">
-<h2>🎁 هديتي الأخيرة إلج</h2>
-<p>باقي مفاجأة صغيرة… اضغطي على الهدية وخليها تنفتح.</p>
-<div class="gift-wrap" style="text-align:center;margin:24px 0">
-<button class="gift-box" id="giftBtn" aria-label="افتحي الهدية" style="position:relative;border:0;background:transparent;cursor:pointer;font-size:92px;line-height:1;filter:drop-shadow(0 12px 12px #d85c8240)">🎁</button>
-<div style="font-size:12px;color:#ad8290;margin-top:8px">اضغطي هنا يا أسينات</div>
-</div>
-<div class="secret" id="giftMessage" aria-live="polite">أحلى هدية بحياتي مو شي ينلف بورق… أحلى هدية هي وجودج، وكل لحظة حلوة تجمعنا. أتمنى تبقين بخير، وتبقى ضحكتج منورة أيامي. وإذا أگدر أتمنى أمنية وحدة، أتمنى أشوفج سعيدة دائماً. أحبج يا أسينات. ❤️<br><br>— مصطفى</div>
-</section>
+          <button type="button" class="song-gift-card" id="songGiftCardBtn" aria-expanded="false" aria-controls="songGiftReveal">
+            <span class="song-gift-disc" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </span>
+            <span class="song-gift-card-copy">
+              <span class="song-gift-card-title">بطاقة هدية موسيقية من مصطفى</span>
+              <span class="song-gift-card-sub" id="songGiftCardSub">اضغطي على البطاقة حتى تطلع رسالتي والمشغل ❤️</span>
+            </span>
+            <span class="song-gift-arrow" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
 
-<section class="section contract">
-<div style="text-align:center"><div class="seal">M ♥ A</div></div>
-<h2>📜 عقد الصباحيات</h2>
-<p>تتذكرين اتفاقيتنا؟ 😄❤️<br>كل صباح صورة حلوة من أسينات، واهتمام ودلال من مصطفى، واتفاق يبقى بيناتنا بالمحبة والرضا.<br><br><strong>التوقيع:</strong> مصطفى × أسينات<br><small>عقدنا مو ورقة… هو وعد بالاهتمام.</small></p>
-</section>
+          <div class="song-gift-reveal hidden" id="songGiftReveal">
+            <blockquote class="song-dedication">
+              هاي الأغنية اخترتها إلج من كل گلبي، يمكن كلماتها تحچي أشياء ما عرفت أعبر عنها. كل ما تسمعيها تذكري أن أكو مصطفى يهديج إياها بكل حب. ❤️
+              <footer class="song-dedication-sign">— مصطفى</footer>
+            </blockquote>
 
-<div class="footer">صُنِع بكل الحب من مصطفى إلى أسينات<br>حتى تبقين تبتسمين… ❤️</div>
-</main>
-<script>
-const letter=document.getElementById('letter');
-document.getElementById('openBtn').addEventListener('click',()=>{letter.style.display='block';document.getElementById('message').scrollIntoView({behavior:'smooth'});});
-document.getElementById('secretBtn').addEventListener('click',()=>{const s=document.getElementById('secret');s.style.display='block';s.scrollIntoView({behavior:'smooth',block:'center'});});
-document.getElementById('giftBtn').addEventListener('click',()=>{const b=document.getElementById('giftBtn');const m=document.getElementById('giftMessage');b.classList.add('open');b.textContent='💝';m.style.display='block';m.scrollIntoView({behavior:'smooth',block:'center'});b.disabled=true;});
+            <div class="audio-player" role="region" aria-label="مشغل الأغنية المهداة">
+              <audio id="specialSongAudio" preload="metadata">
+                <source src="./public/audio/asinat-song.m4a" type="audio/mp4">
+                متصفحج ما يدعم تشغيل الملف الصوتي مباشرة.
+              </audio>
 
+              <div class="audio-top-row">
+                <div class="audio-main-controls">
+                  <button type="button" class="audio-play-btn" id="songPlayPauseBtn" aria-label="تشغيل الأغنية" aria-pressed="false">
+                    <svg class="song-icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                    <svg class="song-icon-pause hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                  </button>
+                  <button type="button" class="btn btn-soft btn-sm" id="songReplayBtn" aria-label="إعادة تشغيل الأغنية من البداية">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>إعادة تشغيل</span>
+                  </button>
+                </div>
+                <div class="audio-track-info">
+                  <span class="audio-track-name">أغنية خاصة لـ <span data-display-name>أسينات</span></span>
+                  <span class="audio-track-status" id="songStatusText">جاهزة للتشغيل وقت ما تحبين</span>
+                </div>
+              </div>
 
+              <div class="audio-progress-wrap" dir="ltr">
+                <span class="audio-time" id="songCurrentTime">00:00</span>
+                <label class="sr-only" for="songSeekBar">شريط تقدم الأغنية</label>
+                <input type="range" class="audio-range" id="songSeekBar" min="0" max="100" value="0" step="0.1">
+                <span class="audio-time" id="songDuration">00:00</span>
+              </div>
 
+              <div class="audio-volume-row" dir="ltr">
+                <button type="button" class="icon-btn audio-mute-btn" id="songMuteBtn" aria-label="كتم أو إعادة الصوت" aria-pressed="false">
+                  <svg class="song-icon-vol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <svg class="song-icon-muted hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+                </button>
+                <label class="sr-only" for="songVolumeBar">مستوى صوت الأغنية</label>
+                <input type="range" class="audio-range audio-vol-range" id="songVolumeBar" min="0" max="100" value="80" step="1">
+                <span class="audio-vol-label" id="songVolumeLabel">80%</span>
+              </div>
+            </div>
+          </div>
+        </section>
 
-document.querySelectorAll('.mood-choice').forEach((choice)=>{
- choice.addEventListener('click',()=>{
-  const box=document.getElementById('moodMessage');
-  box.textContent=choice.dataset.message;
-  box.style.display='block';
-  box.scrollIntoView({behavior:'smooth',block:'center'});
- });
-});
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">أشياء أحبها بيج</h3>
+            <p class="card-desc">مو قائمة تنتهي، بس هاي شوية من الأشياء اللي تخليج مميزة بعيني:</p>
+            <div class="grid-3" style="margin-top: 16px;">
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">😊</span>ضحكتج</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">💗</span>طيبة قلبج</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">✨</span>تفاصيلج الصغيرة</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🌸</span>وجودج بحياتي</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🥹</span>اهتمامج</div>
+              <div class="reason-item"><span class="reason-icon" aria-hidden="true">🫶</span>إنتِ مثل ما إنتِ</div>
+            </div>
+          </div>
 
-document.getElementById('comfortBtn').addEventListener('click',()=>{
- const box=document.getElementById('comfortMessage');
- box.style.display='block';
- box.scrollIntoView({behavior:'smooth',block:'center'});
-});
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
+            <div>
+              <h3 class="card-title">مفاجأة سرّية</h3>
+              <p class="card-desc">هاي الرسالة مخبّيها إلج من أول نسخة… اضغطي حتى تطلع.</p>
+            </div>
+            <div style="margin: 18px 0 6px;">
+              <button type="button" class="btn btn-soft" id="secretRevealBtn" aria-expanded="false" aria-controls="secretBox">
+                اكشفي المفاجأة
+              </button>
+            </div>
+            <div class="letter-reveal hidden" id="secretBox" style="text-align: center;">
+              إذا وصلتي لهنا، أريدج تعرفين إن ابتسامتج تسوى عندي هواية، وإنّي أتمنى أكون سبب ولو صغير بفرحتج. أحبج يا <span data-display-name>أسينات</span>. ❤️
+            </div>
+          </div>
+        </div>
+      </section>
 
-const littleNotes = [
-"مو كل الناس يشبهون بعض… وإنتِ عندج شي يخليج مختلفة ومميزة. ❤️",
-"أتمنى اليوم يضحكلج مثل ما ضحكتج تفرح گلبي. 🌷",
-"إذا نسيتي شكد إنتِ غالية، ارجعي اقري هاي البطاقة: إنتِ غالية هواية. 💗",
-"أحب سوالفج العفوية، والتفاصيل الصغيرة اللي يمكن إنتِ ما تنتبهين إلها. 🫶",
-"أتمنى أكون إلج راحة وأمان، مو مجرد كلام حلو. 🤍",
-"وجودج مو تفصيل عابر… وجودج فرحة أحمد ربي عليها. ✨"
-];
-let lastNote = -1;
-document.getElementById('noteBtn').addEventListener('click',()=>{
- let next = Math.floor(Math.random()*littleNotes.length);
- if(littleNotes.length > 1){while(next === lastNote) next = Math.floor(Math.random()*littleNotes.length);}
- lastNote = next;
- const card = document.getElementById('noteCard');
- card.textContent = littleNotes[next];
- card.style.display = 'block';
-});
+      <!-- ==================== VIEW: MESSAGES ==================== -->
+      <section class="view-panel" id="view-messages" aria-labelledby="messagesHeading">
+        <div class="view-header">
+          <p class="view-kicker">من مصطفى</p>
+          <h1 class="view-title" id="messagesHeading">الرسائل الشخصية</h1>
+          <p class="view-subtitle">رسالة يومية تتجدد كل يوم، صباحيات ومساء، وأظرف متحركة تنتظرين تفتحيها.</p>
+        </div>
 
-const morningNotes = [
-"صباح الخير يا أحلى أسينات، أتمنى يومج يبدي بابتسامة وما ينتهي إلا وإنتِ فرحانة. ❤️",
-"صباح الورد، تذكري إنج غالية، وإن أكو شخص يتمنى لج يوم مليان راحة وفرح. 🌷",
-"يا رب يومج يكون خفيف على قلبج، وحلو مثل روحج. صباحج حب يا أسينات. 💗",
-"أول أمنية اليوم؟ أشوفج مبتسمة، وكل أمورج تمشي مثل ما تتمنين. ☀️",
-"صباح الخير للإنسانة اللي وجودها يضيف للحياة لون أحلى. أحبج. 💌",
-"أتمنى تصحين مرتاحة البال، وتلقين بكل ساعة سبب صغير يفرحج. 🫶",
-"صباحج سعادة يا أسينات، لا تنسين تدللين نفسج اليوم مثل ما تستاهلين. 🌸"
-];
-document.getElementById('morningBtn').addEventListener('click',()=>{
- const d=new Date(); const start=new Date(d.getFullYear(),0,0);
- const day=Math.floor((d-start)/86400000);
- const msg=morningNotes[day%morningNotes.length];
- const box=document.getElementById('morningMessage');
- box.textContent=msg; box.style.display='block';
-});
-document.querySelectorAll('.envelope').forEach((btn)=>{
- btn.addEventListener('click',()=>{
-  const box=document.getElementById('envelopeMessage');
-  box.textContent=btn.dataset.note; box.style.display='block';
-  document.querySelectorAll('.envelope').forEach(b=>b.disabled=true);
-  btn.textContent='انفتح الظرف ❤️';
- });
-});
-function heart(){const h=document.createElement('div');h.className='floating';h.textContent=['♡','♥','💕','✿'][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+'vw';h.style.fontSize=(15+Math.random()*19)+'px';h.style.color=['#e87598','#d85c82','#c77a91'][Math.floor(Math.random()*3)];h.style.animationDuration=(6+Math.random()*5)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),11500)}
-setInterval(heart,850);
-</script>
+        <div class="card">
+          <div class="daily-message-box">
+            <p class="meta-line" id="dailyLoveMeta">رسالة اليوم</p>
+            <p class="quote-text" id="dailyLoveText"></p>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="randomMessageBtn">اسحبي رسالة عشوائية</button>
+              <button type="button" class="btn btn-soft btn-sm" id="showMorningTodayBtn">صباحج ورد اليوم</button>
+            </div>
+            <div class="letter-reveal hidden" id="randomMessageBox" aria-live="polite" style="text-align: center;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="text-align: center;">ثلاث ظروف… وثلاث مفاجآت</h2>
+          <p class="card-desc" style="text-align: center;">كل ظرف بيه كلام من مصطفى — تكدرين تفتحينهم كلهم وترجعين تقرينهم بأي وقت.</p>
+          <div class="envelopes-grid" id="envelopesGrid">
+            <button type="button" class="envelope-btn" data-env-id="1" aria-expanded="false">
+              <span class="envelope-glyph" aria-hidden="true">✉️</span>
+              <span class="envelope-label">الظرف الأول</span>
+            </button>
+            <button type="button" class="envelope-btn" data-env-id="2" aria-expanded="false">
+              <span class="envelope-glyph" aria-hidden="true">💌</span>
+              <span class="envelope-label">الظرف الثاني</span>
+            </button>
+            <button type="button" class="envelope-btn" data-env-id="3" aria-expanded="false">
+              <span class="envelope-glyph" aria-hidden="true">💕</span>
+              <span class="envelope-label">الظرف الثالث</span>
+            </button>
+          </div>
+          <div class="letter-reveal hidden" id="envelopeOutput" aria-live="polite" style="text-align: center;"></div>
+        </div>
+
+        <div class="card">
+          <div class="tab-strip" role="tablist" aria-label="تصنيفات الرسائل" id="messageTabs">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-msg-cat="morning">صباح الخير</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-msg-cat="evening">رسائل المساء</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-msg-cat="support">تشجيع ودعم</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-msg-cat="missing">اشتياق واهتمام</button>
+          </div>
+          <div class="message-list" id="messageCategoryList" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: MOOD ==================== -->
+      <section class="view-panel" id="view-mood" aria-labelledby="moodHeading">
+        <div class="view-header">
+          <p class="view-kicker">مساحة صادقة وهادئة</p>
+          <h1 class="view-title" id="moodHeading">شلون تحسين اليوم؟</h1>
+          <p class="view-subtitle">اختاري الشعور الأقرب لقلبج هسه، وراح تتغير أجواء البطاقة برسالة دافئة من مصطفى.</p>
+        </div>
+
+        <div class="card">
+          <div class="mood-grid" id="moodGrid">
+            <button type="button" class="mood-btn" data-mood="happy">
+              <span class="mood-emoji" aria-hidden="true">🥰</span>
+              <span>فرحانة</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="sad">
+              <span class="mood-emoji" aria-hidden="true">😔</span>
+              <span>زعلانة</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="miss">
+              <span class="mood-emoji" aria-hidden="true">🥺</span>
+              <span>مشتاقتلي</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="tired">
+              <span class="mood-emoji" aria-hidden="true">🫠</span>
+              <span>متعبة</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="care">
+              <span class="mood-emoji" aria-hidden="true">💗</span>
+              <span>محتاجة اهتمام</span>
+            </button>
+            <button type="button" class="mood-btn" data-mood="encourage">
+              <span class="mood-emoji" aria-hidden="true">🌷</span>
+              <span>محتاجة تشجيع</span>
+            </button>
+          </div>
+
+          <div class="mood-response hidden" id="moodResponse" aria-live="polite">
+            <p id="moodResponseTitle" style="font-weight: 800; font-size: 1.08rem; margin-bottom: 8px;"></p>
+            <p id="moodResponseBody"></p>
+            <div class="letter-signature" style="color: inherit;">— مصطفى</div>
+            <p class="mood-suggestion" id="moodSuggestion"></p>
+          </div>
+        </div>
+
+        <div class="card" style="text-align: center;">
+          <h2 class="card-title">إذا يومج مو حلو</h2>
+          <p class="card-desc">مو كل يوم لازم يكون مثالي… إذا تحسين اليوم ثقيل، خلي عندج هالكلمات.</p>
+          <div style="margin-top: 16px;">
+            <button type="button" class="btn btn-soft" id="comfortRevealBtn" aria-expanded="false" aria-controls="comfortLetterBox">
+              أحتاج كلمة تطمّني
+            </button>
+          </div>
+          <div class="letter-reveal hidden" id="comfortLetterBox" style="text-align: right;">
+            يا <span data-display-name>أسينات</span>، خذي نفس عميق، وذكّري نفسج إن مو لازم تحلين كلشي هسه. إنتِ تستاهلين الراحة والهدوء، ومهما كان يومج صعب فهو يوم ويمر. لا تقسِين على نفسج، واهتمي بروحج شويّة. أتمنى من كل گلبي أشوفج بخير ومطمئنة. وإذا تحتاجين تحچين، أتمنى تلقين دائماً شخص يسمعج بقلبه قبل أذنه. 🤍
+            <div class="letter-signature">— مصطفى</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: STUDY ==================== -->
+      <section class="view-panel" id="view-study" aria-labelledby="studyHeading">
+        <div class="view-header">
+          <p class="view-kicker">دعم بدون ضغط</p>
+          <h1 class="view-title" id="studyHeading">أنا أؤمن بيج يا <span data-display-name>أسينات</span></h1>
+          <p class="view-subtitle">قيمتج أكبر بكثير من أي درجة أو امتحان… خذيها خطوة بخطوة، وارتاحي كل ما تحتاجين.</p>
+        </div>
+
+        <div class="hope-banner">
+          <p class="card-desc" style="max-width: 54ch; margin: 0 auto 14px;">
+            إذا تحسين بتعب أو إحباط أو تشوفين المادة كبيرة عليج، اضغطي الزر حتى أذكرج بشغلة مهمة.
+          </p>
+          <button type="button" class="btn btn-primary" id="hopeBoostBtn">أحتاج دفعة أمل</button>
+          <div class="hope-note hidden" id="hopeNoteBox" aria-live="polite"></div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Study & Break Timer -->
+          <div class="card">
+            <h2 class="card-title" style="text-align: center;">مؤقت دراسة واستراحة</h2>
+            <p class="card-desc" style="text-align: center; margin-bottom: 14px;">
+              خصصي الوقت اللي يريحج… حتى عشر دقايق إنجاز لطيف يستاهل فخر.
+            </p>
+            <div class="timer-wrap">
+              <div class="timer-presets" aria-label="أوقات جاهزة">
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="15,5">15 / 5</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="25,5">25 / 5</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="45,10">45 / 10</button>
+              </div>
+
+              <div class="timer-ring-box">
+                <svg class="timer-svg" viewBox="0 0 196 196" aria-hidden="true">
+                  <circle class="timer-track" cx="98" cy="98" r="86"></circle>
+                  <circle class="timer-progress" id="timerProgressRing" cx="98" cy="98" r="86" stroke-dasharray="540.35" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="timer-center">
+                  <span class="timer-mode-label" id="timerModeLabel">وقت الدراسة</span>
+                  <span class="timer-display" id="timerDisplay" aria-live="off">25:00</span>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button type="button" class="btn btn-primary btn-sm" id="timerToggleBtn">ابدئي</button>
+                <button type="button" class="btn btn-soft btn-sm" id="timerSwitchModeBtn">وقت استراحة</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="timerResetBtn">إعادة ضبط</button>
+              </div>
+
+              <div class="custom-timer-row">
+                <div>
+                  <label class="field-label" for="studyMinsInput">دقائق الدراسة</label>
+                  <input class="input" type="number" id="studyMinsInput" min="1" max="120" value="25" inputmode="numeric">
+                </div>
+                <div>
+                  <label class="field-label" for="breakMinsInput">دقائق الاستراحة</label>
+                  <input class="input" type="number" id="breakMinsInput" min="1" max="60" value="5" inputmode="numeric">
+                </div>
+              </div>
+              <p class="meta-line" id="timerGentleStatus" style="margin: 4px 0 0;">خذي وقتج براحتج، وماكو أي استعجال.</p>
+            </div>
+          </div>
+
+          <!-- Simple Daily Accomplishments -->
+          <div class="card">
+            <h2 class="card-title">إنجازاتج اليومية البسيطة</h2>
+            <p class="card-desc">
+              اكتبي أشياء صغيرة ولطيفة تريحج… مو لازم تخلصين كلشي اليوم، كل خطوة صغيرة تفرحني.
+            </p>
+            <form class="task-form" id="taskForm">
+              <label for="taskInput" class="sr-only">أضيفي مهمة دراسية أو إنجاز بسيط</label>
+              <input class="input" type="text" id="taskInput" maxlength="140" placeholder="مثلاً: أراجع صفحتين أو أشرب مي وأرتاح">
+              <button type="submit" class="btn btn-primary btn-sm">إضافة</button>
+            </form>
+            <p class="meta-line" id="taskSummaryText"></p>
+            <ul class="task-list" id="taskList" aria-label="قائمة الإنجازات"></ul>
+            <div class="empty-state hidden" id="taskEmptyState">
+              القائمة فاضية هسه — حتى الراحة اليوم تعتبر إنجاز مهم. 🤍
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">تذكير لطيف إلج قبل أي امتحان أو دراسة</h2>
+          <div class="study-affirmations">
+            <div class="affirmation-row">قيمتج يا <span data-display-name>أسينات</span> مو رقم على ورقة امتحان — إنتِ أغلى وأكبر من أي درجة.</div>
+            <div class="affirmation-row">إذا ما كدرتي تدرسين اليوم، هذا ما يعني إنج فاشلة أو مقصرة. جسمج وعقلج يحتاجون استراحة أحياناً.</div>
+            <div class="affirmation-row">المطلوب منج خطوة صغيرة وحدة فقط، مو الكمال… وحتى لو وقفتي تاخذين نفس، أني فخور بمحاولتج.</div>
+            <div class="affirmation-row">محد راح يقارن تعبج بأحد غير نفسج، وتقدمج البسيط اليوم كافي جداً.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: GIFTS ==================== -->
+      <section class="view-panel" id="view-gifts" aria-labelledby="giftsHeading">
+        <div class="view-header">
+          <p class="view-kicker">مفاجآت من القلب</p>
+          <h1 class="view-title" id="giftsHeading">صندوق المفاجآت</h1>
+          <p class="view-subtitle">افتحي الهدايا وحدة وحدة… وبعد ما تنفتح كل الهدايا، تفتح إلج المفاجأة الأخيرة.</p>
+        </div>
+
+        <div class="card">
+          <div class="gifts-progress">
+            <p class="meta-line" id="giftsProgressText" style="margin-bottom: 0;">تم فتح 0 من 5 هدايا</p>
+            <div class="progress-bar-track" aria-hidden="true">
+              <div class="progress-bar-fill" id="giftsProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="gifts-grid" id="giftsGrid"></div>
+
+          <div class="letter-reveal hidden" id="giftDetailBox" aria-live="polite" style="margin-bottom: 22px; text-align: center;">
+            <h3 class="card-title" id="giftDetailTitle"></h3>
+            <p id="giftDetailBody"></p>
+            <div class="letter-signature">— مصطفى</div>
+          </div>
+
+          <div class="final-gift-card" id="finalGiftCard">
+            <button type="button" class="final-gift-btn" id="finalGiftBtn" aria-label="افتحي المفاجأة الأخيرة" disabled>
+              <span class="final-gift-icon" id="finalGiftIcon" aria-hidden="true">🔒</span>
+            </button>
+            <h2 class="card-title" id="finalGiftTitle">المفاجأة الأخيرة</h2>
+            <p class="card-desc" id="finalGiftHint">تفتح بعد ما تكملين فتح الهدايا الخمسة اللي فوك.</p>
+            <div class="letter-reveal hidden" id="finalGiftReveal" aria-live="polite" style="text-align: center;">
+              أحلى هدية بحياتي مو شي ينلف بورق… أحلى هدية هي وجودج، وكل لحظة حلوة تجمعنا. أتمنى تبقين بخير، وتبقى ضحكتج منورة أيامي. وإذا أگدر أتمنى أمنية وحدة، أتمنى أشوفج سعيدة دائماً. أحبج يا <span data-display-name>أسينات</span>. ❤️
+              <div class="letter-signature">— مصطفى</div>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin-top: 18px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="resetGiftsBtn">إعادة تغليف الهدايا</button>
+          </div>
+        </div>
+
+        <div class="card song-shortcut-card">
+          <div>
+            <h2 class="card-title" style="margin-bottom: 4px;">🎵 الهدية الموسيقية الخاصة</h2>
+            <p class="card-desc">أغنية اختارها مصطفى خصيصاً إلج — تكدرين تفتحيها وتسمعيها بهدوء.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="jumpToSongBtn">افتحي الأغنية</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: MEMORIES (TEXT-ONLY) ==================== -->
+      <section class="view-panel" id="view-memories" aria-labelledby="memoriesHeading">
+        <div class="view-header">
+          <p class="view-kicker">دفتر مكتوب بحب</p>
+          <h1 class="view-title" id="memoriesHeading">تفاصيل ما ننساها</h1>
+          <p class="view-subtitle">ذكريات نصية بس — كلام، ضحكات، ولحظات حلوة نكتبها حتى نرجع نقراها بأي وقت.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" id="memoryFormHeading">أضيفي ذكرى مكتوبة</h2>
+          <form id="memoryForm">
+            <input type="hidden" id="memoryEditId" value="">
+            <div class="memory-form-grid">
+              <div>
+                <label class="field-label" for="memoryTitleInput">عنوان قصير (اختياري)</label>
+                <input class="input" type="text" id="memoryTitleInput" maxlength="90" placeholder="مثلاً: ضحكتنا بنص الليل">
+              </div>
+              <div>
+                <label class="field-label" for="memoryDateInput">التاريخ (اختياري)</label>
+                <input class="input" type="date" id="memoryDateInput">
+              </div>
+              <div>
+                <label class="field-label" for="memoryCategoryInput">نوع الذكرى</label>
+                <select class="select" id="memoryCategoryInput">
+                  <option value="ضحكة">ضحكة</option>
+                  <option value="كلام حلو">كلام حلو</option>
+                  <option value="لحظة هادئة">لحظة هادئة</option>
+                  <option value="صباحية">صباحية</option>
+                  <option value="إنجاز">إنجاز</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 14px;">
+              <label class="field-label" for="memoryBodyInput">الذكرى</label>
+              <textarea class="textarea" id="memoryBodyInput" maxlength="1000" required placeholder="اكتبي التفصيلة اللي تحبين ما تنسيها أبداً…"></textarea>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <button type="submit" class="btn btn-primary btn-sm" id="memorySubmitBtn">حفظ الذكرى</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="memoryCancelEditBtn">إلغاء التعديل</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="memories-toolbar">
+            <input class="input" type="search" id="memorySearchInput" placeholder="ابحثي بين الذكريات…" aria-label="بحث في الذكريات">
+            <select class="select" id="memoryFilterSelect" aria-label="تصفية حسب النوع" style="max-width: 190px;">
+              <option value="all">كل الذكريات</option>
+              <option value="ضحكة">ضحكة</option>
+              <option value="كلام حلو">كلام حلو</option>
+              <option value="لحظة هادئة">لحظة هادئة</option>
+              <option value="صباحية">صباحية</option>
+              <option value="إنجاز">إنجاز</option>
+            </select>
+          </div>
+          <div class="memories-grid" id="memoriesGrid"></div>
+          <div class="empty-state hidden" id="memoriesEmptyState">
+            ماكو ذكريات مطابقة هسه. أول ما تكتبين ذكرى جديدة راح تطلع هنا محفوظة.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: COVENANT ==================== -->
+      <section class="view-panel" id="view-covenant" aria-labelledby="covenantHeading">
+        <div class="covenant-paper">
+          <div class="covenant-frame">
+            <div class="wax-seal" aria-hidden="true">M ♥ A</div>
+            <h1 class="covenant-heading" id="covenantHeading">عهد المحبة والاهتمام</h1>
+            <p class="covenant-sub">وثيقة وعد لطيف بين مصطفى و<span data-display-name>أسينات</span></p>
+
+            <ol class="covenant-list">
+              <li>أولاً: أوعدج أسمعج بقلبي قبل أذني، وأحترم مشاعرج بأوقاتها الحلوة وبأوقاتها الصعبة.</li>
+              <li>ثانياً: أوعدج أشجعج بحلمج ودراستج بدون ضغط، وأذكرج دايماً إن قيمتج أكبر من أي نتيجة.</li>
+              <li>ثالثاً: أوعدج أحفظ تفاصيلج الصغيرة اللي تهمج، وما أعتبرها أشياء عابرة.</li>
+              <li>رابعاً: أوعدج يكون الاهتمام عادة يومية بيناتنا، مو بس كلام ينكال بالمناسبات.</li>
+              <li>خامساً: أوعدج تبقى هالمساحة ووجودي مصدر راحة وطمأنينة إلج على طول.</li>
+            </ol>
+
+            <div class="covenant-morning-article">
+              <strong>ملحق عقد الصباحيات:</strong><br>
+              تتذكرين اتفاقيتنا؟ 😄❤️ كل صباح صورة حلوة من <span data-display-name>أسينات</span>، واهتمام ودلال من مصطفى، واتفاق يبقى بيناتنا بالمحبة والرضا. عقدنا مو ورقة… هو وعد بالاهتمام.
+            </div>
+
+            <div class="signatures-grid">
+              <div class="signature-block">
+                <p class="signature-role">توقيع صاحب الوعد</p>
+                <div class="signature-name-fixed">مصطفى</div>
+                <p class="meta-line" style="margin: 4px 0 0;">بكل محبة وصدق</p>
+              </div>
+
+              <div class="signature-block">
+                <p class="signature-role">مساحة توقيع اختيارية لـ <span data-display-name>أسينات</span></p>
+
+                <div id="signatureDisplayArea" class="hidden">
+                  <p id="savedTypedSig" class="signature-name-fixed hidden"></p>
+                  <img id="savedDrawnSig" class="saved-signature-img hidden" alt="توقيع مكتوب باليد">
+                  <p class="meta-line" id="savedSigDate"></p>
+                  <button type="button" class="btn btn-danger-ghost" id="removeSignatureBtn">مسح التوقيع</button>
+                </div>
+
+                <div id="signatureEditorArea">
+                  <p class="meta-line" style="margin-bottom: 10px;">لم يتم التوقيع بعد — التوقيع اختياري تماماً</p>
+                  <label class="sr-only" for="optionalSigName">اكتبي اسمج إذا حابّة توقّعين</label>
+                  <input class="input" type="text" id="optionalSigName" maxlength="60" placeholder="اكتبي اسمج هنا (اختياري)" style="margin-bottom: 10px; text-align: center;">
+                  <canvas class="signature-canvas" id="signatureCanvas" width="320" height="112" aria-label="مساحة رسم توقيع اختياري"></canvas>
+                  <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px;">
+                    <button type="button" class="btn btn-primary btn-sm" id="saveSignatureBtn">أضف توقيعي باختياري</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="clearCanvasBtn">مسح اللوحة</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>صُنِع بكل الحب من مصطفى إلى <span data-display-name>أسينات</span></p>
+      <p>حتى تبقين تبتسمين… ❤️ · <button type="button" data-nav="covenant" style="background:none;border:0;color:var(--accent-text);font-weight:700;padding:2px 4px;text-decoration:underline;">عهد المحبة</button></p>
+    </footer>
+
+    <!-- Mobile Bottom Navigation (6 concise destinations, <=15% height combined with header) -->
+    <nav class="bottom-nav" aria-label="التنقل السريع على الهاتف">
+      <button type="button" class="bottom-nav-item active" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav="messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <span>الرسائل</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav="mood">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/></svg>
+        <span>مشاعرج</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav="study">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>الدراسة</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav="gifts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/></svg>
+        <span>المفاجآت</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav="memories">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>الذكريات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== Settings Drawer ==================== -->
+  <div class="drawer-backdrop" id="settingsBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" tabindex="-1">
+    <div class="drawer-header">
+      <h2 id="settingsHeading">إعدادات عالمج</h2>
+      <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="إغلاق الإعدادات">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="setting-row">
+        <label class="setting-title" for="displayNameInput" style="display:block;margin-bottom:6px;">اسم العرض</label>
+        <p class="setting-desc" style="margin-bottom:10px;">يتحدث الاسم بكل التحيات والرسائل داخل الموقع.</p>
+        <div style="display:flex;gap:8px;">
+          <input class="input" type="text" id="displayNameInput" maxlength="32" value="أسينات">
+          <button type="button" class="btn btn-primary btn-sm" id="saveDisplayNameBtn">حفظ</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-header">
+          <div>
+            <div class="setting-title">الوضع الليلي</div>
+            <div class="setting-desc">تبديل ناعم بين النهاري والليلي</div>
+          </div>
+          <button type="button" class="switch-btn" id="darkModeSwitch" role="switch" aria-checked="false" aria-label="تبديل الوضع الليلي"></button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-header">
+          <div>
+            <div class="setting-title">الموسيقى الهادئة</div>
+            <div class="setting-desc">نغمات هادئة مولدة محلياً بدون حقوق نشر — لا تعمل تلقائياً</div>
+          </div>
+          <button type="button" class="switch-btn" id="musicSwitch" role="switch" aria-checked="false" aria-label="تشغيل أو إيقاف الموسيقى الهادئة"></button>
+        </div>
+        <div class="volume-row">
+          <label class="setting-desc" for="volumeRange" style="margin:0;">الصوت</label>
+          <input type="range" id="volumeRange" min="5" max="100" value="45">
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-header">
+          <div>
+            <div class="setting-title">المؤثرات والحركات</div>
+            <div class="setting-desc">القلوب العائمة واحتفالات إكمال الإنجازات</div>
+          </div>
+          <button type="button" class="switch-btn" id="effectsSwitch" role="switch" aria-checked="true" aria-label="تشغيل أو إيقاف المؤثرات"></button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-title" style="margin-bottom:8px;">حجم الخط</div>
+        <div class="tab-strip" style="margin-bottom:0;" id="fontSizeGroup" role="radiogroup" aria-label="حجم الخط">
+          <button type="button" class="tab-btn" role="radio" aria-checked="false" data-font-size="small">صغير</button>
+          <button type="button" class="tab-btn active" role="radio" aria-checked="true" data-font-size="normal">عادي</button>
+          <button type="button" class="tab-btn" role="radio" aria-checked="false" data-font-size="large">كبير</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-title" style="margin-bottom:4px;">الرسائل اليومية</div>
+        <p class="setting-desc" style="margin-bottom:10px;">إعادة ضبط رسالة اليوم وصباح الخير لاختيار رسالة متجددة فوراً.</p>
+        <button type="button" class="btn btn-soft btn-sm" id="resetDailyMessagesBtn">إعادة ضبط الرسائل اليومية</button>
+      </div>
+
+      <div class="setting-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="goCovenantFromSettings" style="width:100%;">فتح عهد المحبة والاهتمام</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>
