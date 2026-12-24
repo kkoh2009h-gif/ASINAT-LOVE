@@ -107,9 +107,44 @@
         },
         "text": {
           "type": "string",
-          "minLength": 1,
+          "minLength": 0,
           "maxLength": 2000,
-          "description": "Message text content (supports Arabic and emoji)."
+          "description": "Message text content (1..2000 chars for text messages; optional caption 0..2000 chars for image messages)."
+        },
+        "messageType": {
+          "type": "string",
+          "enum": ["image"],
+          "description": "Present on private image messages referencing /media/{mediaId}."
+        },
+        "mediaId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID inside /conversations/{convId}/media/ holding the compressed image."
+        },
+        "mediaMime": {
+          "type": "string",
+          "enum": ["image/webp", "image/jpeg"],
+          "description": "Normalized MIME type of the compressed image."
+        },
+        "mediaWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1280,
+          "description": "Pixel width of the compressed image."
+        },
+        "mediaHeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1280,
+          "description": "Pixel height of the compressed image."
+        },
+        "mediaSize": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 460800,
+          "description": "Compressed binary size in bytes (max 450 KB)."
         },
         "status": {
           "type": "string",
@@ -137,6 +172,71 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PrivateMedia": {
+      "title": "PrivateMedia",
+      "description": "Compressed private photo stored securely inside Firestore (free Spark alternative to paid Cloud Storage). Readable strictly by the two authorized room members; never listed or publicly accessible.",
+      "type": "object",
+      "properties": {
+        "convId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent conversation ID."
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the uploader."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/webp", "image/jpeg"],
+          "description": "Normalized MIME type of the compressed image."
+        },
+        "dataBase64": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 600000,
+          "description": "Base64-encoded compressed WebP or JPEG image bytes (strictly validated magic-byte prefix in rules)."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1280,
+          "description": "Pixel width of the compressed image."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1280,
+          "description": "Pixel height of the compressed image."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 460800,
+          "description": "Compressed binary size in bytes (max 450 KB)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the media document was created."
+        }
+      },
+      "required": [
+        "convId",
+        "senderUid",
+        "mimeType",
+        "dataBase64",
+        "width",
+        "height",
+        "sizeBytes",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -151,6 +251,12 @@
         "$ref": "#/entities/Message"
       },
       "description": "Ordered real-time messages belonging strictly to the two authorized members of the parent conversation."
+    },
+    "/conversations/{convId}/media/{mediaId}": {
+      "schema": {
+        "$ref": "#/entities/PrivateMedia"
+      },
+      "description": "Immutable compressed private photos readable only by the two authorized members. List and update are disabled."
     }
   }
 }

@@ -2349,6 +2349,29 @@ body.chat-fullscreen-active #chatOwnerControls {
   border-radius: 12px;
 }
 
+.chat-bubble-img-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 170px;
+  min-height: 110px;
+  padding: 14px;
+  margin: 4px 0 6px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px dashed var(--border-strong);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.chat-bubble-img-placeholder.is-error {
+  border-color: rgba(217, 79, 108, 0.55);
+  color: var(--ink);
+}
+
 .chat-lightbox {
   position: fixed;
   inset: 0;

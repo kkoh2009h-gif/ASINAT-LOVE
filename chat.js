@@ -88,16 +88,27 @@ let ownerDetailsInitialized = false;
 let chimeCtx = null;
 
 // Fullscreen & private image sharing state
-// NOTE: Cloud Storage for Firebase requires manual activation on the Blaze plan + deploying storage.rules.
-// Keep STORAGE_ENABLED = false until the bucket is created in Firebase Console.
-const STORAGE_ENABLED = false;
+// NOTE: Cloud Storage for Firebase returns 404 (requires paid Blaze plan activation).
+// Free secure alternative: immutable compressed WebP/JPEG documents inside
+// /conversations/main/media/{mediaId}, protected by the exact same Eight-Pillar
+// firestore.rules Master Gate (strictly Mustafa & linked Asinat; NO public URLs).
+const STORAGE_ENABLED = false; // Cloud Storage bucket not provisioned on Spark plan
+const MEDIA_MODE = 'firestore-private';
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_MEDIA_MIMES = ['image/webp', 'image/jpeg'];
+const BASE64_STRICT_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 const MAX_RAW_IMAGE_BYTES = 12 * 1024 * 1024; // 12 MB raw input cap before compression
-const MAX_UPLOAD_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB compressed limit matching storage.rules
-const MAX_IMAGE_DIM = 1280;
+const MAX_MEDIA_BINARY_BYTES = 450 * 1024; // 450 KB binary cap (matches firestore.rules 460800)
+const MAX_MEDIA_BASE64_LEN = 600000; // Matches firestore.rules 600000
+const MAX_IMAGE_DIM = 960;
+const MEDIA_UPLOAD_TIMEOUT_MS = 25000;
+const MEDIA_FETCH_TIMEOUT_MS = 15000;
 
 let isChatFullscreen = false;
-let pendingImage = null; // { blob, previewUrl, fileName, width, height, mime, size }
+let pendingImage = null; // { blob, dataBase64, previewUrl, fileName, width, height, mime, size }
+let isUploadingImage = false;
+const mediaCache = new Map(); // Ephemeral RAM-only cache (never persisted or put in SW cache)
+const mediaInFlight = new Map();
 
 function el(id) {
   return document.getElementById(id);
@@ -385,7 +396,9 @@ function fireIncomingNotification(msg) {
   playSoftChime();
 
   const sender = msg.senderName || 'رسالة جديدة';
-  const snippet = String(msg.text || '').slice(0, 90);
+  const snippet = msg.text
+    ? String(msg.text).slice(0, 90)
+    : (msg.messageType === 'image' ? '📷 أرسل صورة خاصة' : 'رسالة جديدة');
 
   if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
     try {
@@ -573,19 +586,21 @@ function renderMessagesList(forceScrollBottom = false) {
     senderLine.className = 'chat-bubble-sender';
     senderLine.textContent = msg.senderName || (msg.senderRole === 'owner' ? 'مصطفى' : 'أسينات');
 
-    if (msg.imageUrl && typeof msg.imageUrl === 'string' && /^https:\/\//i.test(msg.imageUrl)) {
-      const imgBtn = document.createElement('button');
-      imgBtn.type = 'button';
-      imgBtn.className = 'chat-bubble-img-btn';
-      imgBtn.setAttribute('aria-label', 'فتح الصورة بالحجم الكامل');
-      const img = document.createElement('img');
-      img.className = 'chat-bubble-img';
-      img.src = msg.imageUrl;
-      img.alt = msg.text ? String(msg.text).slice(0, 80) : 'صورة خاصة في المحادثة';
-      img.loading = 'lazy';
-      imgBtn.appendChild(img);
-      imgBtn.addEventListener('click', () => openLightbox(msg.imageUrl, img.alt));
-      bubble.appendChild(imgBtn);
+    if (msg.messageType === 'image' && msg.mediaId && typeof msg.mediaId === 'string') {
+      const slot = document.createElement('div');
+      slot.className = 'chat-bubble-media-slot';
+      const altText = msg.text ? String(msg.text).slice(0, 80) : 'صورة خاصة في المحادثة';
+      const cached = mediaCache.get(msg.mediaId);
+      if (cached) {
+        slot.appendChild(buildImageButton(cached, altText));
+      } else {
+        slot.appendChild(buildMediaPlaceholder(msg.mediaId, altText, slot));
+        loadPrivateMedia(msg.mediaId, altText, slot);
+      }
+      bubble.appendChild(slot);
+    } else if (msg.imageUrl && typeof msg.imageUrl === 'string' && /^https:\/\//i.test(msg.imageUrl)) {
+      const altText = msg.text ? String(msg.text).slice(0, 80) : 'صورة خاصة في المحادثة';
+      bubble.appendChild(buildImageButton(msg.imageUrl, altText));
     }
 
     const body = document.createElement('p');
@@ -761,28 +776,13 @@ function attachMessagesListener(user) {
 
 async function handleSendMessage(e) {
   e.preventDefault();
-  if (!fb || !currentUser || !currentRoom) return;
-
-  // Handle selected image honestly before attempting upload
-  if (pendingImage) {
-    if (!STORAGE_ENABLED) {
-      const retryBtn = el('chatImageRetryBtn');
-      if (retryBtn) retryBtn.hidden = false;
-      showChatNotice(
-        'رفع الصور الخاصة متوقف حالياً لأن Firebase Storage يحتاج تفعيلاً يدوياً على خطة Blaze ونشر ملف storage.rules من Firebase Console. يمكنك إلغاء الصورة ومواصلة إرسال الرسائل النصية بأمان.',
-        'error'
-      );
-      return;
-    }
-  }
+  if (!fb || !currentUser || !currentRoom || isUploadingImage) return;
 
   const input = el('chatMsgInput');
   const sendBtn = el('chatSendBtn');
+  const retryBtn = el('chatImageRetryBtn');
+  const infoEl = el('chatImagePreviewInfo');
   if (!input) return;
-
-  const rawText = input.value.replace(/\r\n/g, '\n').trim();
-  if (!rawText) return;
-  const text = rawText.slice(0, MAX_MSG_LEN);
 
   const isOwner = currentRoom.ownerUid === currentUser.uid;
   const isPartner = Boolean(currentRoom.partnerUid && currentRoom.partnerUid === currentUser.uid);
@@ -791,13 +791,115 @@ async function handleSendMessage(e) {
     return;
   }
 
+  const rawText = input.value.replace(/\r\n/g, '\n').trim();
+  const text = rawText.slice(0, MAX_MSG_LEN);
+
+  // Require either a valid compressed image OR non-empty text
+  if (!pendingImage && !text) return;
+
   const senderRole = isOwner ? 'owner' : 'partner';
-  const senderName = (isOwner ? currentRoom.ownerName : currentRoom.partnerName)
-    || (isOwner ? 'مصطفى' : 'أسينات');
+  const senderName = String((isOwner ? currentRoom.ownerName : currentRoom.partnerName)
+    || (isOwner ? 'مصطفى' : 'أسينات')).trim().slice(0, 60) || (isOwner ? 'مصطفى' : 'أسينات');
 
   if (sendBtn) sendBtn.disabled = true;
+  if (retryBtn) retryBtn.hidden = true;
   showChatNotice('');
 
+  // Private image upload (atomic writeBatch: /media/{mediaId} + /messages/{messageId})
+  if (pendingImage) {
+    isUploadingImage = true;
+    const imgData = pendingImage;
+    if (
+      !ALLOWED_MEDIA_MIMES.includes(imgData.mime)
+      || !imgData.dataBase64
+      || imgData.dataBase64.length > MAX_MEDIA_BASE64_LEN
+      || !BASE64_STRICT_RE.test(imgData.dataBase64)
+      || imgData.size > MAX_MEDIA_BINARY_BYTES
+    ) {
+      isUploadingImage = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (retryBtn) retryBtn.hidden = false;
+      showChatNotice('بيانات الصورة غير صالحة أو تتجاوز الحد المسموح (450 KB). اختاري صورة أخرى.', 'error');
+      return;
+    }
+
+    if (infoEl) infoEl.textContent = `جارٍ رفع الصورة بأمان (${formatBytes(imgData.size)})…`;
+
+    const mediaRef = doc(collection(fb.db, 'conversations', CONV_ID, 'media'));
+    const msgRef = doc(collection(fb.db, 'conversations', CONV_ID, 'messages'));
+    const batch = writeBatch(fb.db);
+
+    batch.set(mediaRef, {
+      convId: CONV_ID,
+      senderUid: currentUser.uid,
+      mimeType: imgData.mime,
+      dataBase64: imgData.dataBase64,
+      width: Math.round(imgData.width),
+      height: Math.round(imgData.height),
+      sizeBytes: Math.round(imgData.size),
+      createdAt: serverTimestamp(),
+    });
+
+    batch.set(msgRef, {
+      convId: CONV_ID,
+      senderUid: currentUser.uid,
+      senderRole,
+      senderName,
+      text,
+      messageType: 'image',
+      mediaId: mediaRef.id,
+      mediaMime: imgData.mime,
+      mediaWidth: Math.round(imgData.width),
+      mediaHeight: Math.round(imgData.height),
+      mediaSize: Math.round(imgData.size),
+      status: 'sent',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    try {
+      await withTimeout(
+        batch.commit(),
+        MEDIA_UPLOAD_TIMEOUT_MS,
+        'deadline-exceeded',
+        'رفع الصورة الخاصة'
+      );
+      // Warm ephemeral RAM cache for instant display on sender's screen AFTER server commit succeeded
+      const safeDataUrl = `data:${imgData.mime};base64,${imgData.dataBase64}`;
+      mediaCache.set(mediaRef.id, safeDataUrl);
+      clearPendingImage();
+      input.value = '';
+      autoSizeTextarea();
+      updateCharCount();
+      closeEmojiPanel();
+      showChatNotice('تم إرسال الصورة الخاصة بنجاح ✓', 'success');
+      requestAnimationFrame(() => scrollMessagesToBottom(true));
+    } catch (error) {
+      const code = getRawErrorCode(error);
+      if (retryBtn) retryBtn.hidden = false;
+      if (infoEl) {
+        infoEl.textContent = `${imgData.width}×${imgData.height} · ${formatBytes(imgData.size)} · فشل الرفع`;
+      }
+      showChatNotice(
+        code === 'permission-denied'
+          ? 'رفضت قواعد الأمان رفع الصورة. تأكدي من ربط الحساب بالغرفة وقواعد الأمان.'
+          : (code === 'resource-exhausted'
+              ? 'تم بلوغ حد الحصة اليومية المجانية في Firestore. حاولي مجدداً غداً.'
+              : `فشل رفع الصورة (${code.toUpperCase()}). تحققي من الإنترنت واضغطي إعادة المحاولة.`),
+        'error'
+      );
+      try {
+        handleFirestoreError(error, OperationType.WRITE, `conversations/${CONV_ID}/media/${mediaRef.id}`);
+      } catch (_logged) {}
+    } finally {
+      isUploadingImage = false;
+      if (sendBtn) sendBtn.disabled = false;
+      input.focus();
+    }
+    return;
+  }
+
+  // Plain text message
   try {
     const msgsRef = collection(fb.db, 'conversations', CONV_ID, 'messages');
     await withTimeout(
@@ -805,7 +907,7 @@ async function handleSendMessage(e) {
         convId: CONV_ID,
         senderUid: currentUser.uid,
         senderRole,
-        senderName: String(senderName).trim().slice(0, 60) || (isOwner ? 'مصطفى' : 'أسينات'),
+        senderName,
         text,
         status: 'sent',
         createdAt: serverTimestamp(),
@@ -853,13 +955,38 @@ async function handleDeleteMessage(msgId) {
 
   pendingDeleteMsgId = null;
   if (deleteTimer) clearTimeout(deleteTimer);
+  const targetMsg = currentMessages.find((m) => m.id === msgId);
+  const mediaId = targetMsg && targetMsg.mediaId ? targetMsg.mediaId : null;
+
   try {
-    await withTimeout(
-      deleteDoc(doc(fb.db, 'conversations', CONV_ID, 'messages', msgId)),
-      WRITE_TIMEOUT_MS,
-      'deadline-exceeded',
-      'حذف الرسالة'
-    );
+    if (mediaId) {
+      const batch = writeBatch(fb.db);
+      batch.delete(doc(fb.db, 'conversations', CONV_ID, 'messages', msgId));
+      batch.delete(doc(fb.db, 'conversations', CONV_ID, 'media', mediaId));
+      try {
+        await withTimeout(batch.commit(), WRITE_TIMEOUT_MS, 'deadline-exceeded', 'حذف الرسالة والصورة');
+      } catch (batchErr) {
+        // If media doc was already absent, delete the message document cleanly
+        if (getRawErrorCode(batchErr) === 'not-found') {
+          await withTimeout(
+            deleteDoc(doc(fb.db, 'conversations', CONV_ID, 'messages', msgId)),
+            WRITE_TIMEOUT_MS,
+            'deadline-exceeded',
+            'حذف الرسالة'
+          );
+        } else {
+          throw batchErr;
+        }
+      }
+      mediaCache.delete(mediaId);
+    } else {
+      await withTimeout(
+        deleteDoc(doc(fb.db, 'conversations', CONV_ID, 'messages', msgId)),
+        WRITE_TIMEOUT_MS,
+        'deadline-exceeded',
+        'حذف الرسالة'
+      );
+    }
   } catch (error) {
     const code = getRawErrorCode(error);
     showChatNotice(`تعذّر حذف الرسالة (${code.toUpperCase()}).`, 'error');
@@ -1115,64 +1242,172 @@ function clearPendingImage() {
   if (retryBtn) retryBtn.hidden = true;
 }
 
-function compressImageFile(file) {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      try {
-        URL.revokeObjectURL(objectUrl);
-        let { naturalWidth: w, naturalHeight: h } = img;
-        if (!w || !h) {
-          reject(new Error('invalid_image'));
-          return;
+function isSafeImageSrc(url) {
+  if (!url || typeof url !== 'string') return false;
+  if (/^https:\/\//i.test(url)) return true;
+  const match = url.match(/^data:(image\/(?:webp|jpeg));base64,([A-Za-z0-9+/]+={0,2})$/);
+  return Boolean(match && match[2].length <= MAX_MEDIA_BASE64_LEN);
+}
+
+function buildImageButton(src, altText) {
+  const imgBtn = document.createElement('button');
+  imgBtn.type = 'button';
+  imgBtn.className = 'chat-bubble-img-btn';
+  imgBtn.setAttribute('aria-label', 'فتح الصورة بالحجم الكامل');
+  const img = document.createElement('img');
+  img.className = 'chat-bubble-img';
+  img.src = src;
+  img.alt = altText || 'صورة خاصة في المحادثة';
+  img.loading = 'lazy';
+  imgBtn.appendChild(img);
+  imgBtn.addEventListener('click', () => openLightbox(src, img.alt));
+  return imgBtn;
+}
+
+function buildMediaPlaceholder(mediaId, altText, slot, isError = false, label = 'جارٍ تحميل الصورة الخاصة…') {
+  const box = document.createElement('div');
+  box.className = `chat-bubble-img-placeholder${isError ? ' is-error' : ''}`;
+  const text = document.createElement('span');
+  text.textContent = label;
+  box.appendChild(text);
+  if (isError) {
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn-soft btn-sm';
+    retry.textContent = 'إعادة تحميل الصورة';
+    retry.addEventListener('click', () => {
+      slot.textContent = '';
+      slot.appendChild(buildMediaPlaceholder(mediaId, altText, slot, false, 'جارٍ إعادة التحميل…'));
+      loadPrivateMedia(mediaId, altText, slot);
+    });
+    box.appendChild(retry);
+  }
+  return box;
+}
+
+async function loadPrivateMedia(mediaId, altText, slot) {
+  if (!fb || !mediaId || !slot) return;
+  const cached = mediaCache.get(mediaId);
+  if (cached) {
+    slot.textContent = '';
+    slot.appendChild(buildImageButton(cached, altText));
+    return;
+  }
+
+  let promise = mediaInFlight.get(mediaId);
+  if (!promise) {
+    const mediaRef = doc(fb.db, 'conversations', CONV_ID, 'media', mediaId);
+    promise = withTimeout(getDoc(mediaRef), MEDIA_FETCH_TIMEOUT_MS, 'deadline-exceeded', 'تحميل الصورة الخاصة')
+      .then((snap) => {
+        if (!snap.exists()) throw new Error('not-found');
+        const data = snap.data();
+        const mime = data && data.mimeType;
+        const b64 = data && data.dataBase64;
+        if (!ALLOWED_MEDIA_MIMES.includes(mime) || typeof b64 !== 'string' || !BASE64_STRICT_RE.test(b64) || b64.length > MAX_MEDIA_BASE64_LEN) {
+          throw new Error('invalid_media');
         }
-        const scale = Math.min(1, MAX_IMAGE_DIM / Math.max(w, h));
-        const targetW = Math.max(1, Math.round(w * scale));
-        const targetH = Math.max(1, Math.round(h * scale));
+        const safeUrl = `data:${mime};base64,${b64}`;
+        mediaCache.set(mediaId, safeUrl);
+        return safeUrl;
+      })
+      .finally(() => {
+        mediaInFlight.delete(mediaId);
+      });
+    mediaInFlight.set(mediaId, promise);
+  }
 
-        const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, targetW, targetH);
+  try {
+    const safeUrl = await promise;
+    if (!slot.isConnected) return;
+    slot.textContent = '';
+    slot.appendChild(buildImageButton(safeUrl, altText));
+  } catch (err) {
+    if (!slot.isConnected) return;
+    const code = getRawErrorCode(err);
+    const label = code === 'not-found'
+      ? 'تم حذف هذه الصورة أو لم تعد متاحة.'
+      : (code === 'permission-denied'
+          ? 'لا توجد صلاحية لعرض الصورة.'
+          : 'تعذّر تحميل الصورة الخاصة.');
+    slot.textContent = '';
+    slot.appendChild(buildMediaPlaceholder(mediaId, altText, slot, true, label));
+  }
+}
 
-        const outMime = file.type === 'image/png' ? 'image/webp' : (file.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
-        canvas.toBlob(
-          (blob) => {
-            if (!blob) {
-              reject(new Error('encode_failed'));
-              return;
-            }
-            if (blob.size > MAX_UPLOAD_IMAGE_BYTES) {
-              canvas.toBlob(
-                (blobLow) => {
-                  if (!blobLow || blobLow.size > MAX_UPLOAD_IMAGE_BYTES) {
-                    reject(new Error('too_large'));
-                    return;
-                  }
-                  resolve({ blob: blobLow, width: targetW, height: targetH, mime: 'image/jpeg' });
-                },
-                'image/jpeg',
-                0.68
-              );
-              return;
-            }
-            resolve({ blob, width: targetW, height: targetH, mime: blob.type || outMime });
-          },
-          outMime,
-          0.82
-        );
-      } catch (err) {
-        reject(err);
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const commaIdx = result.indexOf(',');
+      if (commaIdx === -1) {
+        reject(new Error('base64_failed'));
+        return;
       }
+      resolve(result.slice(commaIdx + 1));
     };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error('decode_failed'));
-    };
-    img.src = objectUrl;
+    reader.onerror = () => reject(new Error('base64_failed'));
+    reader.readAsDataURL(blob);
   });
+}
+
+function canvasToBlobAsync(canvas, mime, quality) {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), mime, quality);
+  });
+}
+
+async function compressImageFile(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const node = new Image();
+      node.onload = () => resolve(node);
+      node.onerror = () => reject(new Error('decode_failed'));
+      node.src = objectUrl;
+    });
+
+    const { naturalWidth: w, naturalHeight: h } = img;
+    if (!w || !h) throw new Error('invalid_image');
+
+    const attempts = [
+      { maxDim: MAX_IMAGE_DIM, mime: 'image/webp', quality: 0.80 },
+      { maxDim: MAX_IMAGE_DIM, mime: 'image/webp', quality: 0.64 },
+      { maxDim: 840, mime: 'image/jpeg', quality: 0.72 },
+      { maxDim: 720, mime: 'image/jpeg', quality: 0.60 },
+      { maxDim: 560, mime: 'image/jpeg', quality: 0.52 },
+    ];
+
+    for (const step of attempts) {
+      const scale = Math.min(1, step.maxDim / Math.max(w, h));
+      const targetW = Math.max(1, Math.round(w * scale));
+      const targetH = Math.max(1, Math.round(h * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const blob = await canvasToBlobAsync(canvas, step.mime, step.quality);
+      if (!blob) continue;
+      const actualMime = ALLOWED_MEDIA_MIMES.includes(blob.type) ? blob.type : '';
+      if (!actualMime) continue;
+
+      if (blob.size <= MAX_MEDIA_BINARY_BYTES) {
+        const dataBase64 = await blobToBase64(blob);
+        const validMagic = (actualMime === 'image/webp' && dataBase64.startsWith('UklGR'))
+          || (actualMime === 'image/jpeg' && dataBase64.startsWith('/9j/'));
+        if (validMagic && dataBase64.length <= MAX_MEDIA_BASE64_LEN && BASE64_STRICT_RE.test(dataBase64)) {
+          return { blob, dataBase64, width: targetW, height: targetH, mime: actualMime };
+        }
+      }
+    }
+
+    throw new Error('too_large');
+  } finally {
+    try { URL.revokeObjectURL(objectUrl); } catch (_e) {}
+  }
 }
 
 async function handleImagePicked(e) {
@@ -1195,10 +1430,16 @@ async function handleImagePicked(e) {
   showChatNotice('');
 
   try {
+    const bar = el('chatImagePreviewBar');
+    const infoEl = el('chatImagePreviewInfo');
+    if (bar) bar.classList.remove('hidden');
+    if (infoEl) infoEl.textContent = 'جارٍ ضغط الصورة للرفع الخاص…';
+
     const compressed = await compressImageFile(file);
     const previewUrl = URL.createObjectURL(compressed.blob);
     pendingImage = {
       blob: compressed.blob,
+      dataBase64: compressed.dataBase64,
       previewUrl,
       fileName: file.name || 'photo',
       width: compressed.width,
@@ -1207,19 +1448,18 @@ async function handleImagePicked(e) {
       size: compressed.blob.size,
     };
 
-    const bar = el('chatImagePreviewBar');
     const thumb = el('chatImagePreviewThumb');
     const nameEl = el('chatImagePreviewName');
-    const infoEl = el('chatImagePreviewInfo');
     if (thumb) thumb.src = previewUrl;
     if (nameEl) nameEl.textContent = pendingImage.fileName.slice(0, 40);
     if (infoEl) {
-      infoEl.textContent = `${compressed.width}×${compressed.height} · ${formatBytes(compressed.blob.size)}${STORAGE_ENABLED ? '' : ' · معاينة فقط (يتطلب تفعيل Storage)'}`;
+      infoEl.textContent = `${compressed.width}×${compressed.height} · ${formatBytes(compressed.blob.size)} · جاهزة للإرسال الخاص`;
     }
     if (bar) bar.classList.remove('hidden');
   } catch (err) {
+    clearPendingImage();
     const msg = err && err.message === 'too_large'
-      ? 'بقيت الصورة أكبر من 2 ميجابايت بعد الضغط. اختاري صورة أصغر.'
+      ? 'تعذّر ضغط الصورة لتصبح أقل من 450 كيلوبايت. اختاري صورة أصغر أو أبعاداً أقل.'
       : 'تعذّر قراءة الصورة المختارة. تأكدي أنها صورة سليمة بصيغة JPG أو PNG أو WEBP.';
     showChatNotice(msg, 'error');
   }
@@ -1228,7 +1468,7 @@ async function handleImagePicked(e) {
 function openLightbox(url, altText) {
   const box = el('chatLightbox');
   const img = el('chatLightboxImg');
-  if (!box || !img || !/^https:\/\//i.test(url)) return;
+  if (!box || !img || !isSafeImageSrc(url)) return;
   img.src = url;
   img.alt = altText || 'صورة من المحادثة';
   box.classList.remove('hidden');
@@ -1296,6 +1536,8 @@ async function handleAuthChange(user) {
   clearTimers();
   cleanupRoomListener();
   cleanupMsgsListener();
+  mediaCache.clear();
+  mediaInFlight.clear();
   clearUnread();
   showChatNotice('');
   renderSignedInIdentity(currentUser);
@@ -1632,6 +1874,8 @@ async function handleSignOutClick() {
   clearTimers();
   cleanupRoomListener();
   cleanupMsgsListener();
+  mediaCache.clear();
+  mediaInFlight.clear();
   currentRoom = null;
   clearUnread();
   showChatNotice('');

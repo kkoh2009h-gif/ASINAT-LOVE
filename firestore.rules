@@ -74,7 +74,7 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    function isValidMessage(data, convId) {
+    function isValidTextMessage(data, convId) {
       return data.keys().hasAll([
           'convId', 'senderUid', 'senderRole', 'senderName',
           'text', 'status', 'createdAt', 'updatedAt'
@@ -91,6 +91,62 @@ service cloud.firestore {
         && data.status in ['sent', 'delivered', 'read']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidImageMessage(data, convId) {
+      return data.keys().hasAll([
+          'convId', 'senderUid', 'senderRole', 'senderName',
+          'text', 'status', 'createdAt', 'updatedAt',
+          'messageType', 'mediaId', 'mediaMime', 'mediaWidth', 'mediaHeight', 'mediaSize'
+        ])
+        && data.keys().hasOnly([
+          'convId', 'senderUid', 'senderRole', 'senderName',
+          'text', 'status', 'createdAt', 'updatedAt',
+          'messageType', 'mediaId', 'mediaMime', 'mediaWidth', 'mediaHeight', 'mediaSize'
+        ])
+        && data.convId is string && data.convId == convId && isValidId(data.convId)
+        && isValidId(data.senderUid)
+        && data.senderRole in ['owner', 'partner']
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60
+        && data.text is string && data.text.size() >= 0 && data.text.size() <= 2000
+        && data.messageType == 'image'
+        && isValidId(data.mediaId)
+        && data.mediaMime in ['image/webp', 'image/jpeg']
+        && data.mediaWidth is int && data.mediaWidth >= 1 && data.mediaWidth <= 1280
+        && data.mediaHeight is int && data.mediaHeight >= 1 && data.mediaHeight <= 1280
+        && data.mediaSize is int && data.mediaSize >= 16 && data.mediaSize <= 460800
+        && data.status in ['sent', 'delivered', 'read']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, convId) {
+      return isValidTextMessage(data, convId) || isValidImageMessage(data, convId);
+    }
+
+    function isValidMediaDoc(data, convId) {
+      return data.keys().hasAll([
+          'convId', 'senderUid', 'mimeType', 'dataBase64',
+          'width', 'height', 'sizeBytes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'convId', 'senderUid', 'mimeType', 'dataBase64',
+          'width', 'height', 'sizeBytes', 'createdAt'
+        ])
+        && data.convId is string && data.convId == convId && isValidId(data.convId)
+        && isValidId(data.senderUid)
+        && data.mimeType in ['image/webp', 'image/jpeg']
+        && data.dataBase64 is string
+        && data.dataBase64.size() >= 32
+        && data.dataBase64.size() <= 600000
+        && (
+          (data.mimeType == 'image/webp' && data.dataBase64[0:5] == 'UklGR')
+          || (data.mimeType == 'image/jpeg' && data.dataBase64[0:4] == '/9j/')
+        )
+        && data.width is int && data.width >= 1 && data.width <= 1280
+        && data.height is int && data.height >= 1 && data.height <= 1280
+        && data.sizeBytes is int && data.sizeBytes >= 16 && data.sizeBytes <= 460800
+        && data.createdAt is timestamp;
     }
 
     // ==================== Relational Master-Gate Helpers ====================
@@ -242,6 +298,37 @@ service cloud.firestore {
         allow delete: if hasVerifiedEmail()
           && isValidId(convId)
           && isValidId(messageId)
+          && isRoomMember(convId)
+          && (existing().senderUid == request.auth.uid || isRoomOwner(convId));
+      }
+
+      // ==================== Private Media Subcollection (Free Spark Alternative) ====================
+      match /media/{mediaId} {
+        // Never allow listing/enumerating stored photos
+        allow list: if false;
+
+        // Only Mustafa or the linked Asinat account may fetch a private photo
+        allow get: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isValidId(mediaId)
+          && isRoomMember(convId)
+          && existing().convId == convId;
+
+        // Immutable compressed WebP/JPEG photo uploads (max 450 KB binary / 600 KB base64)
+        allow create: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isValidId(mediaId)
+          && isValidMediaDoc(incoming(), convId)
+          && incoming().senderUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && isRoomMember(convId);
+
+        allow update: if false;
+
+        // Only the uploader or Mustafa (owner) may delete a private photo
+        allow delete: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isValidId(mediaId)
           && isRoomMember(convId)
           && (existing().senderUid == request.auth.uid || isRoomOwner(convId));
       }
