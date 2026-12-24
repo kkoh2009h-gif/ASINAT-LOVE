@@ -550,7 +550,7 @@
   }
 
   function switchView(viewName, scrollTop = true) {
-    const valid = ['home', 'garden', 'messages', 'stars', 'music', 'gifts', 'study', 'memories', 'covenant', 'together', 'mood', 'finale'];
+    const valid = ['home', 'garden', 'messages', 'stars', 'music', 'gifts', 'study', 'memories', 'covenant', 'together', 'chat', 'mood', 'finale'];
     const target = valid.includes(viewName) ? viewName : 'home';
     appState.activeView = target;
     saveState();
@@ -1595,7 +1595,20 @@
     setupCovenantHandlers();
     setupSettingsHandlers();
 
-    if (appState.entered) {
+    let requestedView = null;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qView = params.get('view');
+      if (qView === 'chat') requestedView = 'chat';
+    } catch (_e) {}
+
+    if (requestedView === 'chat') {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      appState.entered = true;
+      saveState();
+      switchView('chat', false);
+    } else if (appState.entered) {
       document.getElementById('welcomeScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       switchView(appState.activeView || 'home', false);

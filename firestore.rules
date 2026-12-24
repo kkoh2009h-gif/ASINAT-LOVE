@@ -1,0 +1,250 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==================== Global Safety Net (Default Deny) ====================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== Hardened Global Primitives ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function userEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function isBootstrappedOwnerEmail() {
+      return hasVerifiedEmail() && userEmailLower() == 'kkoh2009h@gmail.com';
+    }
+
+    function isValidEmailFormat(val) {
+      return val is string && val.size() >= 5 && val.size() <= 160 && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidOptionalEmail(val) {
+      return val is string && (val == '' || isValidEmailFormat(val));
+    }
+
+    function isValidOptionalUid(val) {
+      return val is string && (val == '' || isValidId(val));
+    }
+
+    // ==================== Validation Blueprints ====================
+    function isValidConversation(data) {
+      return data.keys().hasAll([
+          'title', 'ownerUid', 'ownerEmail', 'ownerName',
+          'partnerUid', 'partnerEmail', 'partnerName',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'ownerUid', 'ownerEmail', 'ownerName',
+          'partnerUid', 'partnerEmail', 'partnerName',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && isValidId(data.ownerUid)
+        && isValidEmailFormat(data.ownerEmail)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 60
+        && isValidOptionalUid(data.partnerUid)
+        && isValidOptionalEmail(data.partnerEmail)
+        && data.partnerName is string && data.partnerName.size() >= 1 && data.partnerName.size() <= 60
+        && data.status in ['waiting_partner', 'active']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, convId) {
+      return data.keys().hasAll([
+          'convId', 'senderUid', 'senderRole', 'senderName',
+          'text', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'convId', 'senderUid', 'senderRole', 'senderName',
+          'text', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.convId is string && data.convId == convId && isValidId(data.convId)
+        && isValidId(data.senderUid)
+        && data.senderRole in ['owner', 'partner']
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.status in ['sent', 'delivered', 'read']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ==================== Relational Master-Gate Helpers ====================
+    function convData(convId) {
+      return get(/databases/$(database)/documents/conversations/$(convId)).data;
+    }
+
+    function convExists(convId) {
+      return exists(/databases/$(database)/documents/conversations/$(convId));
+    }
+
+    function isRoomOwner(convId) {
+      return hasVerifiedEmail()
+        && convExists(convId)
+        && convData(convId).ownerUid == request.auth.uid;
+    }
+
+    function isRoomMember(convId) {
+      return hasVerifiedEmail()
+        && convExists(convId)
+        && (
+          convData(convId).ownerUid == request.auth.uid
+          || (convData(convId).partnerUid != '' && convData(convId).partnerUid == request.auth.uid)
+        );
+    }
+
+    function isValidRoleForSender(convId, role) {
+      return (role == 'owner' && convData(convId).ownerUid == request.auth.uid)
+        || (role == 'partner' && convData(convId).partnerUid != '' && convData(convId).partnerUid == request.auth.uid);
+    }
+
+    // ==================== Conversations ====================
+    match /conversations/{convId} {
+      // Never allow listing/enumerating rooms
+      allow list: if false;
+
+      // Read only by owner, linked partner, or the exact invited verified partner email
+      // Also allow the bootstrapped owner to check existence of 'main' before first creation
+      allow get: if hasVerifiedEmail()
+        && isValidId(convId)
+        && (
+          (resource == null && isBootstrappedOwnerEmail() && convId == 'main')
+          || (
+            resource != null
+            && (
+              existing().ownerUid == request.auth.uid
+              || (existing().partnerUid != '' && existing().partnerUid == request.auth.uid)
+              || (existing().partnerEmail != '' && existing().partnerEmail == userEmailLower())
+            )
+          )
+        );
+
+      // Only Mustafa's verified account may create the primary 'main' room
+      allow create: if isBootstrappedOwnerEmail()
+        && convId == 'main'
+        && isValidId(convId)
+        && isValidConversation(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().ownerEmail == userEmailLower()
+        && incoming().partnerUid == ''
+        && incoming().status == 'waiting_partner'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Action-based update with strict validation helper first
+      allow update: if hasVerifiedEmail()
+        && isValidId(convId)
+        && isValidConversation(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().ownerEmail == existing().ownerEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1 (Owner - Mustafa): update room info, invite email, or revoke/reset partner slot
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'ownerName', 'partnerEmail', 'partnerName', 'partnerUid', 'status', 'updatedAt'])
+            && (
+              (incoming().partnerUid == '' && incoming().status == 'waiting_partner')
+              || (
+                incoming().partnerUid != ''
+                && incoming().partnerUid == existing().partnerUid
+                && incoming().partnerEmail == existing().partnerEmail
+                && incoming().status == 'active'
+              )
+            )
+          )
+          ||
+          // Tier 2 (Invited Partner - Asinat): claim the open partnerUid slot once
+          (
+            existing().partnerUid == ''
+            && existing().status == 'waiting_partner'
+            && existing().partnerEmail != ''
+            && existing().partnerEmail == userEmailLower()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['partnerUid', 'status', 'updatedAt'])
+            && incoming().partnerUid == request.auth.uid
+            && incoming().status == 'active'
+          )
+        );
+
+      allow delete: if false;
+
+      // ==================== Messages Subcollection ====================
+      match /messages/{messageId} {
+        allow get: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isValidId(messageId)
+          && isRoomMember(convId)
+          && existing().convId == convId;
+
+        allow list: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isRoomMember(convId)
+          && resource.data.convId == convId;
+
+        allow create: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isValidId(messageId)
+          && isValidMessage(incoming(), convId)
+          && incoming().senderUid == request.auth.uid
+          && incoming().status == 'sent'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRoomMember(convId)
+          && isValidRoleForSender(convId, incoming().senderRole);
+
+        // Tiered, terminal-state-locked status receipt updates (recipient only)
+        allow update: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isValidId(messageId)
+          && isValidMessage(incoming(), convId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && incoming().convId == existing().convId
+          && incoming().senderUid == existing().senderUid
+          && incoming().senderRole == existing().senderRole
+          && incoming().senderName == existing().senderName
+          && incoming().text == existing().text
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existing().status != 'read'
+          && (
+            (existing().status == 'sent' && incoming().status in ['delivered', 'read'])
+            || (existing().status == 'delivered' && incoming().status == 'read')
+          )
+          && isRoomMember(convId)
+          && existing().senderUid != request.auth.uid;
+
+        // Only the message sender or the room owner may delete a message
+        allow delete: if hasVerifiedEmail()
+          && isValidId(convId)
+          && isValidId(messageId)
+          && isRoomMember(convId)
+          && (existing().senderUid == request.auth.uid || isRoomOwner(convId));
+      }
+    }
+  }
+}

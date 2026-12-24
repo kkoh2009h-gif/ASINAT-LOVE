@@ -15,8 +15,14 @@ app.get('/', (_req, res) => {
 });
 
 app.use((req, res, next) => {
-  if (/^\/(server\.js|package(-lock)?\.json|metadata\.json)$/i.test(req.path)) {
+  if (/^\/(server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|firestore\.rules|DRAFT_firestore\.rules|security_spec\.md|eslint\.config\.js)$/i.test(req.path)) {
     return res.status(404).end();
+  }
+  if (/\.webmanifest$/i.test(req.path)) {
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  }
+  if (/^\/sw\.js$/i.test(req.path)) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   }
   next();
 });

@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f0a16" id="metaThemeColor">
+  <meta name="theme-color" content="#140f26" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ASINAT">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./public/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./public/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./public/icons/apple-touch-icon.png">
   <meta name="description" content="ASINAT WORLD — عالم أسينات ❤️ عالم رومانسي خيالي تفاعلي من مصطفى إلى أسينات">
   <meta property="og:title" content="ASINAT WORLD — عالم أسينات ❤️">
   <meta property="og:description" content="هذا المكان إلك وحدج يا أسينات، كل تفصيلة بيه معمولة بحب من مصطفى">
@@ -102,6 +110,7 @@
           <button type="button" class="nav-link" data-nav="memories">الذكريات</button>
           <button type="button" class="nav-link" data-nav="covenant">العهد</button>
           <button type="button" class="nav-link" data-nav="together">من يوم التقينا</button>
+          <button type="button" class="nav-link" data-nav="chat">رسائلنا <span class="chat-nav-badge hidden" id="chatNavBadge" aria-label="رسائل غير مقروءة">0</span></button>
           <button type="button" class="nav-link" data-nav="mood">مشاعرج</button>
           <button type="button" class="nav-link" data-nav="finale">المفاجأة</button>
         </nav>
@@ -140,6 +149,20 @@
             </p>
             <div class="letter-signature">— مصطفى</div>
           </div>
+        </div>
+
+        <!-- PWA Install Card (shown only when installable/mobile and not yet installed) -->
+        <div class="pwa-install-card hidden" id="pwaInstallCard" role="region" aria-label="تثبيت عالم أسينات على الهاتف">
+          <div class="pwa-install-info">
+            <img src="./public/icons/icon-192.png" alt="أيقونة تطبيق ASINAT WORLD" width="44" height="44" class="pwa-install-icon">
+            <div>
+              <strong class="pwa-install-title">ASINAT WORLD كتطبيق مستقل</strong>
+              <p class="pwa-install-hint" id="pwaInstallHint">اضغطي لتثبيت الموقع على الشاشة الرئيسية وفتحه بدون شريط المتصفح.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm pwa-install-btn" id="pwaInstallBtn">
+            ثبّتي عالم أسينات على هاتفج ❤️
+          </button>
         </div>
 
         <div class="world-progress-card" aria-label="تقدم استكشاف العالم">
@@ -232,6 +255,15 @@
             </div>
             <span class="realm-tile-title">💗 شلون تحسين اليوم؟</span>
             <span class="realm-tile-desc">مساحة صادقة ورسالة على قد شعورج</span>
+          </button>
+
+          <button type="button" class="realm-tile featured" data-nav="chat">
+            <div class="realm-tile-top">
+              <span class="realm-num">🔒</span>
+              <span class="realm-visited-mark">خاص</span>
+            </div>
+            <span class="realm-tile-title">❤️ رسائلنا الخاصة</span>
+            <span class="realm-tile-desc">محادثة خاصة وموثقة بين مصطفى وأسينات فقط</span>
           </button>
 
           <button type="button" class="realm-tile featured" data-nav="together">
@@ -570,6 +602,197 @@
             <p class="card-desc">خط زمني صغير يبدأ من 10 ديسمبر 2026 ويحسب تلقائياً كل محطة مرّت أو جاية.</p>
           </div>
           <ol class="together-timeline" id="togetherTimeline"></ol>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: PRIVATE CHAT («رسائلنا ❤️») ==================== -->
+      <section class="view-panel" id="view-chat" aria-labelledby="chatHeading">
+        <div class="view-header">
+          <p class="view-kicker">محادثة خاصة وموثقة · مصطفى ❤️ أسينات</p>
+          <h1 class="view-title" id="chatHeading">رسائلنا ❤️</h1>
+          <p class="view-subtitle">غرفة محادثة حصرية محمية بحسابات Google الموثّقة وقواعد أمان Cloud Firestore.</p>
+        </div>
+
+        <div class="chat-user-bar hidden" id="chatUserBar">
+          <div class="chat-user-info">
+            <span class="chat-user-dot" aria-hidden="true"></span>
+            <div>
+              <strong id="chatCurrentUserName">حساب موثّق</strong>
+              <span class="chat-user-email" id="chatCurrentUserEmail"></span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="chatSignOutBtn">تسجيل الخروج</button>
+        </div>
+
+        <div class="chat-status-notice hidden" id="chatStatusNotice" role="status" aria-live="polite"></div>
+
+        <!-- Loading State -->
+        <div class="card chat-center-card" id="chatLoadingPanel">
+          <div class="chat-crest" aria-hidden="true">✦</div>
+          <h2 class="card-title">جارٍ التحقق من حسابج…</h2>
+          <p class="card-desc">لحظات قليلة حتى نتأكد من حالة الدخول وربط الغرفة الخاصة.</p>
+        </div>
+
+        <!-- Signed Out Gate -->
+        <div class="card chat-center-card hidden" id="chatSignedOutPanel">
+          <div class="chat-crest" aria-hidden="true">🔒</div>
+          <h2 class="card-title">غرفة مصطفى ❤️ أسينات الخاصة</h2>
+          <p class="card-desc" style="max-width: 48ch; margin: 0 auto 18px;">
+            هذا القسم محمي بالكامل ولا يظهر لأي زائر عام. سجل الدخول بحساب Google الموثّق الخاص بك (مصطفى أو أسينات المدعوة) للدخول.
+          </p>
+          <button type="button" class="btn btn-primary" id="chatGoogleSignInBtn">
+            تسجيل الدخول بحساب Google
+          </button>
+          <p class="chat-footnote">لا تُحفظ أي كلمات مرور داخل الموقع — التحقق يتم مباشرة عبر Firebase Authentication.</p>
+        </div>
+
+        <!-- Owner First-Run Room Creation -->
+        <div class="card chat-center-card hidden" id="chatOwnerCreatePanel">
+          <div class="chat-crest" aria-hidden="true">💌</div>
+          <h2 class="card-title">أهلاً يا مصطفى</h2>
+          <p class="card-desc" style="max-width: 48ch; margin: 0 auto 18px;">
+            حسابك الموثّق جاهز. اضغط لإنشاء غرفة «مصطفى ❤️ أسينات» الخاصة داخل Cloud Firestore وبعدها أضف بريد أسينات في Google لدعوتها بأمان.
+          </p>
+          <button type="button" class="btn btn-primary" id="chatCreateRoomBtn">
+            إنشاء غرفة رسائلنا الخاصة
+          </button>
+        </div>
+
+        <!-- Invited Partner Claim Panel -->
+        <div class="card chat-center-card hidden" id="chatPartnerClaimPanel">
+          <div class="chat-crest" aria-hidden="true">❤️</div>
+          <h2 class="card-title" id="chatClaimTitle">أهلاً بيج يا أسينات ❤️</h2>
+          <p class="card-desc" id="chatClaimDesc" style="max-width: 50ch; margin: 0 auto 18px;">
+            وصلتج دعوة خاصة من مصطفى للانضمام إلى غرفتكما الخاصة.
+          </p>
+          <button type="button" class="btn btn-primary" id="chatAcceptInviteBtn">
+            قبول الدعوة وربط حسابي
+          </button>
+        </div>
+
+        <!-- Unauthorized Stranger Screen -->
+        <div class="card chat-center-card hidden" id="chatUnauthorizedPanel">
+          <div class="chat-crest" aria-hidden="true">⛔</div>
+          <h2 class="card-title">هذا المكان خاص جداً</h2>
+          <p class="card-desc" style="max-width: 50ch; margin: 0 auto 10px;">
+            المحادثة محصورة بحسابَي مصطفى وأسينات الموثّقَين فقط، ولا يمكن لحساب
+            <strong id="chatUnauthEmail">هذا البريد</strong>
+            قراءة أي رسالة أو الدخول إلى الغرفة.
+          </p>
+          <p class="chat-footnote" style="margin-bottom: 16px;">إذا كنتِ أسينات، تأكدي أن مصطفى أضاف نفس بريد Google الخاص بيج في الدعوة ثم أعيدي المحاولة.</p>
+          <button type="button" class="btn btn-soft btn-sm" id="chatUnauthSignOutBtn">تسجيل الخروج والتبديل لحساب آخر</button>
+        </div>
+
+        <!-- Authenticated & Linked Room Container (Stage 2 complete; Stage 3 messages plug right inside) -->
+        <div class="chat-room-shell hidden" id="chatRoomPanel">
+          <div class="card chat-room-header-card">
+            <div class="chat-room-top">
+              <div>
+                <h2 class="chat-room-title" id="chatRoomTitle">مصطفى ❤️ أسينات</h2>
+                <p class="chat-room-updated" id="chatRoomUpdatedAt">—</p>
+              </div>
+              <span class="chat-status-badge" id="chatRoomStatusBadge">بانتظار انضمام الشريك</span>
+            </div>
+            <p class="card-desc" id="chatRoomStatusText" style="margin-top: 8px;"></p>
+
+            <div class="chat-slots-grid">
+              <div class="chat-slot-card">
+                <span class="chat-slot-role">صاحب الغرفة</span>
+                <strong class="chat-slot-name" id="chatOwnerSlotName">مصطفى</strong>
+                <span class="chat-slot-state" id="chatOwnerSlotState">—</span>
+              </div>
+              <div class="chat-slot-card">
+                <span class="chat-slot-role">الشريكة المدعوة</span>
+                <strong class="chat-slot-name" id="chatPartnerSlotName">أسينات</strong>
+                <span class="chat-slot-state" id="chatPartnerSlotState">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Real-Time Messaging Window («مصطفى ❤️ أسينات») -->
+          <div class="card chat-thread-card" id="chatThreadCard">
+            <div class="chat-thread-toolbar">
+              <div class="chat-live-indicator">
+                <span class="chat-live-dot" aria-hidden="true"></span>
+                <span>مراسلة فورية مشفرة عبر الاتصال الآمن</span>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm chat-notify-btn" id="chatNotifyBtn">
+                تفعيل تنبيهات المتصفح
+              </button>
+            </div>
+
+            <div class="chat-messages-scroll" id="chatMessagesScroll" role="log" aria-live="polite" aria-label="رسائل المحادثة الخاصة">
+              <div class="chat-empty-state" id="chatEmptyState">
+                <span aria-hidden="true" style="font-size: 1.8rem;">💌</span>
+                <p>لا توجد رسائل بعد. ابدأ أول رسالة حب في غرفتكما الخاصة ❤️</p>
+              </div>
+              <div class="chat-messages-list" id="chatMessagesList"></div>
+            </div>
+
+            <button type="button" class="chat-scroll-bottom hidden" id="chatScrollBottomBtn" aria-label="النزول إلى أحدث رسالة">
+              ↓ أحدث الرسائل
+            </button>
+
+            <div class="chat-emoji-panel hidden" id="chatEmojiPanel" role="region" aria-label="اختيار إيموجي"></div>
+
+            <form class="chat-composer" id="chatComposerForm">
+              <div class="chat-composer-row">
+                <button type="button" class="icon-btn chat-emoji-btn" id="chatEmojiToggleBtn" aria-label="إظهار أو إخفاء الإيموجي" aria-expanded="false" aria-controls="chatEmojiPanel">
+                  😊
+                </button>
+                <label for="chatMsgInput" class="sr-only">اكتب رسالتك</label>
+                <textarea
+                  id="chatMsgInput"
+                  class="input chat-textarea"
+                  rows="1"
+                  maxlength="2000"
+                  placeholder="اكتب رسالتك هنا…"
+                ></textarea>
+                <button type="submit" class="btn btn-primary chat-send-btn" id="chatSendBtn">
+                  إرسال
+                </button>
+              </div>
+              <div class="chat-composer-meta">
+                <span class="chat-char-count" id="chatCharCount">0 / 2000</span>
+                <span class="chat-notif-note">التنبيهات المجانية تعمل أثناء بقاء الموقع مفتوحاً في المتصفح.</span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Owner-only Invitation & Linking Controls (auto-opens while waiting, collapsible when active) -->
+          <details class="card chat-owner-details hidden" id="chatOwnerControls">
+            <summary class="chat-owner-summary">إدارة دعوة أسينات وإعدادات الغرفة</summary>
+            <p class="card-desc" style="margin: 10px 0 14px;">
+              أدخل بريد Google الخاص بأسينات بدقة. لن يتمكن أي حساب آخر من الدخول حتى لو حصل على رابط الصفحة.
+            </p>
+            <form id="chatInviteForm" class="chat-invite-form">
+              <div class="field-group">
+                <label class="field-label" for="chatPartnerEmailInput">بريد Google لأسينات</label>
+                <input class="input" type="email" id="chatPartnerEmailInput" maxlength="160" placeholder="asinat@gmail.com" dir="ltr">
+              </div>
+
+              <div class="chat-form-row">
+                <div class="field-group">
+                  <label class="field-label" for="chatRoomTitleInput">اسم المحادثة</label>
+                  <input class="input" type="text" id="chatRoomTitleInput" maxlength="100" value="مصطفى ❤️ أسينات">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="chatOwnerNameInput">اسمك بالمحادثة</label>
+                  <input class="input" type="text" id="chatOwnerNameInput" maxlength="60" value="مصطفى">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="chatPartnerNameInput">اسمها بالمحادثة</label>
+                  <input class="input" type="text" id="chatPartnerNameInput" maxlength="60" value="أسينات">
+                </div>
+              </div>
+
+              <div class="chat-controls-actions">
+                <button type="submit" class="btn btn-primary btn-sm" id="chatSaveInviteBtn">حفظ الدعوة والإعدادات</button>
+                <button type="button" class="btn btn-soft btn-sm" id="chatCopyInviteBtn">نسخ رابط الدعوة لأسينات</button>
+                <button type="button" class="btn btn-danger-ghost" id="chatResetPartnerBtn">إلغاء ربط الشريك / الدعوة</button>
+              </div>
+            </form>
+          </details>
         </div>
       </section>
 
@@ -998,6 +1221,7 @@
       <button type="button" class="sheet-realm-btn" data-nav="memories">📖 مكتبة الذكريات</button>
       <button type="button" class="sheet-realm-btn" data-nav="covenant">📜 عهد المحبة</button>
       <button type="button" class="sheet-realm-btn" data-nav="together">❤️ من يوم التقينا</button>
+      <button type="button" class="sheet-realm-btn" data-nav="chat">💌 رسائلنا الخاصة</button>
       <button type="button" class="sheet-realm-btn" data-nav="mood">💗 شلون تحسين اليوم؟</button>
       <button type="button" class="sheet-realm-btn" data-nav="finale">👑 المفاجأة النهائية</button>
     </div>
@@ -1072,6 +1296,12 @@
         <button type="button" class="btn btn-soft btn-sm" id="resetDailyMessagesBtn">إعادة ضبط الرسائل اليومية</button>
       </div>
 
+      <div class="setting-row hidden" id="pwaSettingsRow">
+        <div class="setting-title" style="margin-bottom:4px;">تثبيت التطبيق</div>
+        <p class="setting-desc" style="margin-bottom:10px;">أضيفي عالم أسينات إلى الشاشة الرئيسية لفتحه مثل تطبيق مستقل.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="pwaSettingsInstallBtn" style="width:100%;">ثبّتي عالم أسينات على هاتفج ❤️</button>
+      </div>
+
       <div class="setting-row">
         <button type="button" class="btn btn-ghost btn-sm" id="goCovenantFromSettings" style="width:100%;">فتح عهد المحبة والاهتمام</button>
       </div>
@@ -1088,10 +1318,50 @@
     </button>
   </div>
 
+  <!-- PWA Manual Installation Guide Modal (Android Chrome & iPhone Safari) -->
+  <div class="pwa-guide-backdrop" id="pwaGuideBackdrop"></div>
+  <aside class="pwa-guide-modal" id="pwaGuideModal" role="dialog" aria-modal="true" aria-labelledby="pwaGuideTitle" tabindex="-1">
+    <div class="pwa-guide-header">
+      <h2 id="pwaGuideTitle">ثبّتي عالم أسينات على هاتفج ❤️</h2>
+      <button type="button" class="icon-btn" id="closePwaGuideBtn" aria-label="إغلاق شرح التثبيت">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="pwa-guide-body">
+      <div class="pwa-guide-section" id="pwaGuideAndroid">
+        <h3>على هاتف Android (متصفح Chrome)</h3>
+        <ol>
+          <li>افتحي الموقع من متصفح <strong>Google Chrome</strong>.</li>
+          <li>اضغطي قائمة النقاط الثلاث <strong>(⋮)</strong> أعلى الشاشة.</li>
+          <li>اختاري <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.</li>
+          <li>اضغطي <strong>«تثبيت»</strong> وسيظهر الاختصار باسم <strong>ASINAT</strong> مع الأيقونة.</li>
+        </ol>
+      </div>
+
+      <div class="pwa-guide-section" id="pwaGuideIOS">
+        <h3>على هاتف iPhone / iPad (متصفح Safari)</h3>
+        <ol>
+          <li>افتحي الموقع من متصفح <strong>Safari</strong>.</li>
+          <li>اضغطي زر <strong>المشاركة (Share)</strong> أسفل الشاشة.</li>
+          <li>مرّري للأسفل واختاري <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.</li>
+          <li>اضغطي <strong>«إضافة» (Add)</strong> ليظهر عالم أسينات كتطبيق مستقل.</li>
+        </ol>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Subtle offline indicator (shown only when navigator.onLine === false) -->
+  <div class="offline-banner hidden" id="offlineBanner" role="status" aria-live="polite">
+    أنتِ الآن بدون إنترنت — الصفحات الأساسية متاحة، والرسائل الخاصة تحتاج اتصالاً بالإنترنت.
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./app.js" defer></script>
   <script src="./fantasy.js" defer></script>
   <script src="./together.js" defer></script>
+  <script src="./pwa.js" defer></script>
+  <script type="module" src="./chat.js"></script>
 </body>
 </html>

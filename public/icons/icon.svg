@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="ASINAT WORLD">
+  <rect width="192" height="192" fill="#140f26"/>
+  <path d="M108 38a56 56 0 1 0 38 97 46 46 0 1 1-38-97Z" fill="#f3d4a2"/>
+  <path d="M101 132s-30-17.6-38-36.4C56.6 80.5 65.4 66 80.8 66c8.8 0 15.6 4.8 20.2 10.8C105.6 70.8 112.4 66 121.2 66c15.4 0 24.2 14.5 17.8 29.6C131 114.4 101 132 101 132Z" fill="#eb6e98" stroke="#f8d8c0" stroke-width="3"/>
+  <path d="M126 52l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#f6d598"/>
+  <path d="M148 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#f6d598"/>
+</svg>

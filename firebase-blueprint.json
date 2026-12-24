@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private two-person conversation room between Mustafa (owner) and Asinat (invited partner).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display title of the private conversation."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the conversation owner (Mustafa)."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified Google email of the owner."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name for the owner."
+        },
+        "partnerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of Asinat once claimed; empty string while waiting."
+        },
+        "partnerEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Lowercase email invited by Mustafa; empty string when no invite is set."
+        },
+        "partnerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name for the partner."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting_partner", "active"],
+          "description": "Room state: waiting for partner to claim or active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last room metadata update."
+        }
+      },
+      "required": [
+        "title",
+        "ownerUid",
+        "ownerEmail",
+        "ownerName",
+        "partnerUid",
+        "partnerEmail",
+        "partnerName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single private text/emoji message inside the authorized conversation.",
+      "type": "object",
+      "properties": {
+        "convId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent conversation ID."
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the message sender."
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["owner", "partner"],
+          "description": "Participant role inside the conversation."
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Sender display name."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Message text content (supports Arabic and emoji)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "delivered", "read"],
+          "description": "Delivery receipt status updated only by the recipient."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last status change."
+        }
+      },
+      "required": [
+        "convId",
+        "senderUid",
+        "senderRole",
+        "senderName",
+        "text",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/conversations/{convId}": {
+      "schema": {
+        "$ref": "#/entities/Conversation"
+      },
+      "description": "Single private room metadata linking owner (Mustafa) and invited partner (Asinat). List is disabled."
+    },
+    "/conversations/{convId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/Message"
+      },
+      "description": "Ordered real-time messages belonging strictly to the two authorized members of the parent conversation."
+    }
+  }
+}
