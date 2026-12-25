@@ -417,7 +417,7 @@
         <div class="view-header">
           <p class="view-kicker">ASINAT WORLD · لحن خاص إلج</p>
           <h1 class="view-title" id="musicRoomHeading">غرفة الموسيقى</h1>
-          <p class="view-subtitle">اهدي روحج دقايق هدوء مع الأغنية اللي اختارها مصطفى خصيصاً إلج — تشتغل بهدوء حتى لو تنقلتي بين باقي العوالم.</p>
+          <p class="view-subtitle">اهدي روحج دقايق هدوء مع قائمة «أغانينا» — تشتغل بهدوء حتى لو تنقلتي بين باقي العوالم.</p>
         </div>
 
         <section class="card song-gift-section" id="songGiftSection" aria-labelledby="songGiftHeading">
@@ -449,34 +449,51 @@
               <footer class="song-dedication-sign">— مصطفى</footer>
             </blockquote>
 
-            <div class="audio-player" role="region" aria-label="مشغل الأغنية المهداة">
-              <audio id="specialSongAudio" preload="metadata">
-                <source src="./public/audio/asinat-song.m4a" type="audio/mp4">
+            <div class="audio-player" role="region" aria-label="مشغل قائمة أغانينا">
+              <audio id="specialSongAudio" src="./public/audio/asinat-song.m4a" preload="metadata">
                 متصفحج ما يدعم تشغيل الملف الصوتي مباشرة.
               </audio>
 
               <div class="audio-top-row">
-                <div class="audio-main-controls">
-                  <button type="button" class="audio-play-btn" id="songPlayPauseBtn" aria-label="تشغيل الأغنية" aria-pressed="false">
-                    <svg class="song-icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-                    <svg class="song-icon-pause hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-                  </button>
-                  <button type="button" class="btn btn-soft btn-sm" id="songReplayBtn" aria-label="إعادة تشغيل الأغنية من البداية">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                    <span>إعادة تشغيل</span>
-                  </button>
-                  <button type="button" class="btn btn-ghost btn-sm" id="songLoopBtn" aria-pressed="false" aria-label="تفعيل أو إيقاف تكرار الأغنية">
-                    <span>تكرار</span>
-                  </button>
-                </div>
                 <div class="audio-track-meta">
+                  <div class="playlist-cover audio-active-cover cover-theme-1" id="songActiveCover" aria-hidden="true">
+                    <span class="playlist-cover-disc">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    </span>
+                  </div>
                   <div class="audio-eq" id="songEqualizer" aria-hidden="true">
                     <span></span><span></span><span></span><span></span>
                   </div>
                   <div class="audio-track-info">
-                    <span class="audio-track-name">أغنية خاصة لـ <span data-display-name>أسينات</span></span>
+                    <span class="audio-track-name" id="songTrackTitle">أغنية خاصة لـ أسينات</span>
+                    <span class="audio-track-sub" id="songTrackSub">الأغنية المهداة الأساسية • asinat-song.m4a</span>
                     <span class="audio-track-status" id="songStatusText">جاهزة للتشغيل وقت ما تحبين</span>
                   </div>
+                </div>
+                <span class="audio-track-counter" id="songTrackCounter" aria-live="polite">1 / 6</span>
+              </div>
+
+              <div class="audio-controls-row">
+                <div class="audio-main-controls" dir="ltr">
+                  <button type="button" class="icon-btn audio-skip-btn" id="songPrevBtn" aria-label="الأغنية السابقة">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                  </button>
+                  <button type="button" class="audio-play-btn" id="songPlayPauseBtn" aria-label="تشغيل الأغنية" aria-pressed="false">
+                    <svg class="song-icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                    <svg class="song-icon-pause hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn audio-skip-btn" id="songNextBtn" aria-label="الأغنية التالية">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zm-1.5 6L6 18V6z"/></svg>
+                  </button>
+                </div>
+                <div class="audio-extra-controls">
+                  <button type="button" class="btn btn-soft btn-sm" id="songReplayBtn" aria-label="إعادة تشغيل الأغنية من البداية">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>إعادة تشغيل</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="songLoopBtn" aria-pressed="false" aria-label="تفعيل أو إيقاف تكرار الأغنية الحالية">
+                    <span>تكرار</span>
+                  </button>
                 </div>
               </div>
 
@@ -484,7 +501,7 @@
                 <span class="audio-time" id="songCurrentTime">00:00</span>
                 <label class="sr-only" for="songSeekBar">شريط تقدم الأغنية</label>
                 <input type="range" class="audio-range" id="songSeekBar" min="0" max="100" value="0" step="0.1">
-                <span class="audio-time" id="songDuration">00:00</span>
+                <span class="audio-time" id="songDuration">03:38</span>
               </div>
 
               <div class="audio-volume-row" dir="ltr">
@@ -498,6 +515,18 @@
               </div>
             </div>
           </div>
+        </section>
+
+        <section class="card playlist-section" id="musicPlaylistSection" aria-labelledby="musicPlaylistHeading">
+          <div class="playlist-header">
+            <div>
+              <p class="view-kicker">قائمة التشغيل</p>
+              <h2 class="card-title" id="musicPlaylistHeading">🎶 أغانينا</h2>
+            </div>
+            <span class="playlist-count" id="playlistCountLabel">6 أغاني</span>
+          </div>
+          <p class="playlist-note">اضغطي على أي أغنية حتى تشتغل فوراً. الأسماء الحالية مبدئية حسب أسماء الملفات المرفقة، وتكدرين تغيّرينها أو تضيفين صور أغلفة داخل مجلد <code>public/covers/</code> بأي وقت.</p>
+          <ul class="playlist-list" id="musicPlaylistList" role="list" aria-label="قائمة أغانينا"></ul>
         </section>
 
         <div class="card">
@@ -1374,7 +1403,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
     </button>
     <button type="button" class="mini-player-title" id="miniPlayerJumpBtn">
-      <span>🎵 أغنية أسينات تُعزف الآن</span>
+      <span id="miniPlayerTitleText">🎵 أغنية أسينات تُعزف الآن</span>
     </button>
   </div>
 

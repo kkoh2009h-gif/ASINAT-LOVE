@@ -1639,12 +1639,144 @@
     return `${m}:${s}`;
   }
 
+  const MUSIC_PLAYLIST = [
+    {
+      id: 'asinat-song',
+      title: 'أغنية خاصة لـ أسينات',
+      subtitle: 'الأغنية المهداة الأساسية • asinat-song.m4a',
+      src: './public/audio/asinat-song.m4a',
+      cover: null,
+      theme: 'cover-theme-1',
+      durationLabel: '03:38',
+      durationSec: 217.69,
+      isDedicated: true,
+    },
+    {
+      id: 'track-YOSuVdRpaNE',
+      title: 'YOSuVdRpaNE',
+      subtitle: 'اسم مبدئي • YOSuVdRpaNE.m4a',
+      src: './public/audio/YOSuVdRpaNE_18eda49e.m4a',
+      cover: null,
+      theme: 'cover-theme-2',
+      durationLabel: '03:23',
+      durationSec: 202.86,
+      isDedicated: false,
+    },
+    {
+      id: 'track-_UOL3QO45mc',
+      title: '_UOL3QO45mc',
+      subtitle: 'اسم مبدئي • _UOL3QO45mc.m4a',
+      src: './public/audio/_UOL3QO45mc_7422e5a1.m4a',
+      cover: null,
+      theme: 'cover-theme-3',
+      durationLabel: '04:27',
+      durationSec: 266.71,
+      isDedicated: false,
+    },
+    {
+      id: 'track-cW0ID-w1d3s',
+      title: 'cW0ID-w1d3s',
+      subtitle: 'اسم مبدئي • cW0ID-w1d3s.m4a',
+      src: './public/audio/cW0ID-w1d3s_a8cb62db.m4a',
+      cover: null,
+      theme: 'cover-theme-4',
+      durationLabel: '02:57',
+      durationSec: 177.47,
+      isDedicated: false,
+    },
+    {
+      id: 'track-CHDKn_yGKlU',
+      title: 'CHDKn_yGKlU (1)',
+      subtitle: 'اسم مبدئي • CHDKn_yGKlU (1).m4a',
+      src: './public/audio/CHDKn_yGKlU__1__1fc8d76b.m4a',
+      cover: null,
+      theme: 'cover-theme-5',
+      durationLabel: '03:33',
+      durationSec: 212.65,
+      isDedicated: false,
+    },
+    {
+      id: 'track-b2vxSfbuA8o',
+      title: 'b2vxSfbuA8o',
+      subtitle: 'اسم مبدئي • b2vxSfbuA8o.m4a',
+      src: './public/audio/b2vxSfbuA8o_cfe9eb7d.m4a',
+      cover: null,
+      theme: 'cover-theme-6',
+      durationLabel: '04:22',
+      durationSec: 261.62,
+      isDedicated: false,
+    },
+  ];
+
+  function createMusicNoteSvg(size) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M9 18V5l12-2v13');
+    const c1 = document.createElementNS(ns, 'circle');
+    c1.setAttribute('cx', '6');
+    c1.setAttribute('cy', '18');
+    c1.setAttribute('r', '3');
+    const c2 = document.createElementNS(ns, 'circle');
+    c2.setAttribute('cx', '18');
+    c2.setAttribute('cy', '16');
+    c2.setAttribute('r', '3');
+
+    svg.appendChild(path);
+    svg.appendChild(c1);
+    svg.appendChild(c2);
+    return svg;
+  }
+
+  function renderTrackCoverContent(container, track, iconSize) {
+    while (container.firstChild) container.removeChild(container.firstChild);
+    const showFallback = () => {
+      while (container.firstChild) container.removeChild(container.firstChild);
+      const disc = document.createElement('span');
+      disc.className = 'playlist-cover-disc';
+      disc.appendChild(createMusicNoteSvg(iconSize));
+      container.appendChild(disc);
+    };
+    if (track.cover) {
+      const img = document.createElement('img');
+      img.className = 'playlist-cover-img';
+      img.src = track.cover;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', showFallback, { once: true });
+      container.appendChild(img);
+    } else {
+      showFallback();
+    }
+  }
+
+  function getTrackDisplayTitle(track) {
+    if (track.isDedicated) {
+      const nameEl = document.querySelector('[data-display-name]');
+      const name = (nameEl && nameEl.textContent && nameEl.textContent.trim()) || 'أسينات';
+      return `أغنية خاصة لـ ${name}`;
+    }
+    return track.title;
+  }
+
   function setupSongGiftHandlers() {
     const cardBtn = document.getElementById('songGiftCardBtn');
     const reveal = document.getElementById('songGiftReveal');
     const cardSub = document.getElementById('songGiftCardSub');
     const audio = document.getElementById('specialSongAudio');
     const playPauseBtn = document.getElementById('songPlayPauseBtn');
+    const prevBtn = document.getElementById('songPrevBtn');
+    const nextBtn = document.getElementById('songNextBtn');
     const replayBtn = document.getElementById('songReplayBtn');
     const seekBar = document.getElementById('songSeekBar');
     const curTimeEl = document.getElementById('songCurrentTime');
@@ -1654,10 +1786,17 @@
     const volLabel = document.getElementById('songVolumeLabel');
     const muteBtn = document.getElementById('songMuteBtn');
     const jumpBtn = document.getElementById('jumpToSongBtn');
+    const titleEl = document.getElementById('songTrackTitle');
+    const subEl = document.getElementById('songTrackSub');
+    const counterEl = document.getElementById('songTrackCounter');
+    const activeCoverEl = document.getElementById('songActiveCover');
+    const playlistListEl = document.getElementById('musicPlaylistList');
+    const playlistCountEl = document.getElementById('playlistCountLabel');
     if (!audio || !cardBtn || !reveal || !playPauseBtn) return;
 
     let isSeeking = false;
     let lastNonZeroVolume = 0.8;
+    let currentTrackIndex = 0;
 
     audio.volume = 0.8;
 
@@ -1666,12 +1805,61 @@
     const miniBar = document.getElementById('miniPlayerBar');
     const miniToggleBtn = document.getElementById('miniPlayerToggleBtn');
     const miniJumpBtn = document.getElementById('miniPlayerJumpBtn');
+    const miniTitleEl = document.getElementById('miniPlayerTitleText');
+
+    function getCurrentTrack() {
+      return MUSIC_PLAYLIST[currentTrackIndex] || MUSIC_PLAYLIST[0];
+    }
 
     function syncMiniBar() {
       if (!miniBar) return;
       const playing = !audio.paused && !audio.ended;
       const inMusicRoom = appState.activeView === 'music';
       miniBar.classList.toggle('hidden', !playing || inMusicRoom);
+      if (miniTitleEl) {
+        miniTitleEl.textContent = `🎵 ${getTrackDisplayTitle(getCurrentTrack())}`;
+      }
+    }
+
+    function syncPlaylistActiveUI() {
+      if (!playlistListEl) return;
+      const playing = !audio.paused && !audio.ended;
+      const buttons = playlistListEl.querySelectorAll('.playlist-item-btn');
+      buttons.forEach((btn, idx) => {
+        const isActive = idx === currentTrackIndex;
+        btn.classList.toggle('is-active', isActive);
+        btn.classList.toggle('is-playing', isActive && playing);
+        btn.setAttribute('aria-current', isActive ? 'true' : 'false');
+        const badge = btn.querySelector('.playlist-state-badge');
+        if (badge) {
+          if (isActive && playing) {
+            badge.textContent = 'تُعزف الآن';
+            badge.classList.remove('hidden');
+          } else if (isActive) {
+            badge.textContent = 'مختارة';
+            badge.classList.remove('hidden');
+          } else {
+            badge.textContent = '';
+            badge.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    function syncTrackMetaUI() {
+      const track = getCurrentTrack();
+      if (titleEl) titleEl.textContent = getTrackDisplayTitle(track);
+      if (subEl) subEl.textContent = track.subtitle;
+      if (counterEl) counterEl.textContent = `${currentTrackIndex + 1} / ${MUSIC_PLAYLIST.length}`;
+      if (activeCoverEl) {
+        activeCoverEl.className = `playlist-cover audio-active-cover ${track.theme}`;
+        renderTrackCoverContent(activeCoverEl, track, 24);
+      }
+      if (durationEl && (!Number.isFinite(audio.duration) || audio.duration <= 0)) {
+        durationEl.textContent = track.durationLabel || '00:00';
+      }
+      syncPlaylistActiveUI();
+      syncMiniBar();
     }
 
     function syncPlayUI() {
@@ -1682,7 +1870,135 @@
       playPauseBtn.querySelector('.song-icon-pause').classList.toggle('hidden', !playing);
       cardBtn.classList.toggle('playing', playing);
       if (eqEl) eqEl.classList.toggle('active', playing && settings.effectsEnabled !== false);
+      syncPlaylistActiveUI();
       syncMiniBar();
+    }
+
+    function attemptPlay(successMessage) {
+      if (music.isPlaying) music.stop();
+      if (audio.ended) audio.currentTime = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            statusEl.textContent = successMessage || 'تُعزف الآن بكل حب ❤️';
+            syncPlayUI();
+          })
+          .catch(() => {
+            statusEl.textContent = 'اضغطي مرة ثانية للتشغيل أو تأكدي من دعم المتصفح للملف الصوتي.';
+            syncPlayUI();
+          });
+      }
+    }
+
+    function loadTrack(index, shouldPlay, openCard) {
+      const safeLen = MUSIC_PLAYLIST.length;
+      currentTrackIndex = ((index % safeLen) + safeLen) % safeLen;
+      const track = getCurrentTrack();
+
+      if (openCard) openGiftCard(false);
+
+      // Always assign audio.src directly (avoid stale <source type="audio/mp4"> blocking WebM/Opus tracks)
+      const currentAttr = audio.getAttribute('src') || '';
+      if (currentAttr !== track.src) {
+        audio.pause();
+        audio.setAttribute('src', track.src);
+        audio.load();
+      } else {
+        audio.currentTime = 0;
+      }
+
+      seekBar.value = '0';
+      seekBar.max = String(track.durationSec || 100);
+      curTimeEl.textContent = '00:00';
+      durationEl.textContent = track.durationLabel || '00:00';
+      statusEl.textContent = shouldPlay ? 'جارِ التحميل والتشغيل...' : 'جاهزة للتشغيل وقت ما تحبين';
+      syncTrackMetaUI();
+      syncPlayUI();
+
+      if (shouldPlay) {
+        attemptPlay(`تُعزف الآن: ${getTrackDisplayTitle(track)} ❤️`);
+      }
+    }
+
+    function renderPlaylist() {
+      if (!playlistListEl) return;
+      while (playlistListEl.firstChild) playlistListEl.removeChild(playlistListEl.firstChild);
+      if (playlistCountEl) {
+        const count = MUSIC_PLAYLIST.length;
+        playlistCountEl.textContent = count === 1 ? 'أغنية واحدة' : `${count} أغاني`;
+      }
+
+      MUSIC_PLAYLIST.forEach((track, idx) => {
+        const li = document.createElement('li');
+        li.className = 'playlist-item';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'playlist-item-btn';
+        btn.setAttribute('aria-label', `تشغيل ${getTrackDisplayTitle(track)}`);
+
+        const cover = document.createElement('span');
+        cover.className = `playlist-cover ${track.theme}`;
+        cover.setAttribute('aria-hidden', 'true');
+        renderTrackCoverContent(cover, track, 20);
+
+        const meta = document.createElement('span');
+        meta.className = 'playlist-meta';
+
+        const name = document.createElement('span');
+        name.className = 'playlist-title';
+        name.textContent = getTrackDisplayTitle(track);
+
+        const sub = document.createElement('span');
+        sub.className = 'playlist-sub';
+        sub.textContent = track.subtitle;
+
+        meta.appendChild(name);
+        meta.appendChild(sub);
+
+        const side = document.createElement('span');
+        side.className = 'playlist-side';
+
+        const dur = document.createElement('span');
+        dur.className = 'playlist-duration';
+        dur.textContent = track.durationLabel;
+
+        const badge = document.createElement('span');
+        badge.className = 'playlist-state-badge hidden';
+
+        const idxEl = document.createElement('span');
+        idxEl.className = 'playlist-index';
+        idxEl.textContent = `#${idx + 1}`;
+
+        side.appendChild(dur);
+        side.appendChild(badge);
+        side.appendChild(idxEl);
+
+        btn.appendChild(cover);
+        btn.appendChild(meta);
+        btn.appendChild(side);
+
+        btn.addEventListener('click', () => {
+          openGiftCard(false);
+          if (idx === currentTrackIndex) {
+            if (audio.paused || audio.ended) {
+              attemptPlay(`تُعزف الآن: ${getTrackDisplayTitle(track)} ❤️`);
+            } else {
+              audio.pause();
+              statusEl.textContent = 'متوقفة مؤقتاً';
+              syncPlayUI();
+            }
+          } else {
+            loadTrack(idx, true, true);
+          }
+        });
+
+        li.appendChild(btn);
+        playlistListEl.appendChild(li);
+      });
+
+      syncPlaylistActiveUI();
     }
 
     if (loopBtn) {
@@ -1691,7 +2007,21 @@
         loopBtn.setAttribute('aria-pressed', audio.loop ? 'true' : 'false');
         loopBtn.classList.toggle('btn-soft', audio.loop);
         loopBtn.classList.toggle('btn-ghost', !audio.loop);
-        showToast(audio.loop ? 'تم تفعيل تكرار الأغنية' : 'تم إيقاف التكرار');
+        showToast(audio.loop ? 'تم تفعيل تكرار الأغنية الحالية' : 'تم إيقاف التكرار');
+      });
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        const wasPlaying = !audio.paused && !audio.ended;
+        loadTrack(currentTrackIndex - 1, wasPlaying, false);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const wasPlaying = !audio.paused && !audio.ended;
+        loadTrack(currentTrackIndex + 1, wasPlaying, false);
       });
     }
 
@@ -1747,20 +2077,7 @@
 
     playPauseBtn.addEventListener('click', () => {
       if (audio.paused || audio.ended) {
-        if (music.isPlaying) music.stop();
-        if (audio.ended) audio.currentTime = 0;
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
-              statusEl.textContent = 'تُعزف الآن بكل حب ❤️';
-              syncPlayUI();
-            })
-            .catch(() => {
-              statusEl.textContent = 'اضغطي مرة ثانية للتشغيل أو تأكدي من اتصال الملف.';
-              syncPlayUI();
-            });
-        }
+        attemptPlay(`تُعزف الآن: ${getTrackDisplayTitle(getCurrentTrack())} ❤️`);
       } else {
         audio.pause();
         statusEl.textContent = 'متوقفة مؤقتاً';
@@ -1769,25 +2086,17 @@
     });
 
     replayBtn.addEventListener('click', () => {
-      if (music.isPlaying) music.stop();
       audio.currentTime = 0;
       seekBar.value = '0';
       curTimeEl.textContent = '00:00';
-      const p = audio.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          statusEl.textContent = 'تمت إعادة التشغيل من البداية ❤️';
-          syncPlayUI();
-        }).catch(() => {
-          statusEl.textContent = 'تمت إعادة المؤشر للبداية — اضغطي تشغيل.';
-          syncPlayUI();
-        });
-      }
+      attemptPlay('تمت إعادة التشغيل من البداية ❤️');
     });
 
     audio.addEventListener('loadedmetadata', () => {
-      durationEl.textContent = formatAudioTime(audio.duration);
-      seekBar.max = String(audio.duration || 100);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        durationEl.textContent = formatAudioTime(audio.duration);
+        seekBar.max = String(audio.duration);
+      }
     });
 
     audio.addEventListener('durationchange', () => {
@@ -1808,7 +2117,7 @@
 
     audio.addEventListener('play', () => {
       if (music.isPlaying) music.stop();
-      statusEl.textContent = 'تُعزف الآن بكل حب ❤️';
+      statusEl.textContent = `تُعزف الآن: ${getTrackDisplayTitle(getCurrentTrack())} ❤️`;
       syncPlayUI();
     });
 
@@ -1818,12 +2127,18 @@
     });
 
     audio.addEventListener('ended', () => {
-      statusEl.textContent = 'انتهت الأغنية — تكدرين تعيدينها بأي وقت ❤️';
-      syncPlayUI();
+      if (audio.loop) return;
+      if (currentTrackIndex < MUSIC_PLAYLIST.length - 1) {
+        loadTrack(currentTrackIndex + 1, true, false);
+      } else {
+        statusEl.textContent = 'انتهت قائمة أغانينا — تكدرين تعيدين التشغيل بأي وقت ❤️';
+        syncPlayUI();
+      }
     });
 
     audio.addEventListener('error', () => {
-      statusEl.textContent = 'تعذر تحميل ملف الأغنية، تأكدي من وجود الملف بالمسار الصحيح.';
+      const track = getCurrentTrack();
+      statusEl.textContent = `تعذر تحميل ملف «${getTrackDisplayTitle(track)}» أو قد لا يدعم المتصفح صيغته.`;
       syncPlayUI();
     });
 
@@ -1863,6 +2178,8 @@
       syncVolumeUI();
     });
 
+    renderPlaylist();
+    syncTrackMetaUI();
     syncPlayUI();
     syncVolumeUI();
   }

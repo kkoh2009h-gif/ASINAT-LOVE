@@ -1,0 +1,1 @@
+# Place album cover images (JPG/PNG/WEBP) in this folder and link them in app.js MUSIC_PLAYLIST via ./public/covers/<filename>.

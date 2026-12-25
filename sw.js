@@ -4,7 +4,7 @@
  * - Uses relative paths for full compatibility with GitHub Pages subpaths (/ASINAT-LOVE/).
  */
 
-const CACHE_NAME = 'asinat-world-shell-v5';
+const CACHE_NAME = 'asinat-world-shell-v6';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -44,6 +44,9 @@ const NEVER_CACHE_PATH_PARTS = [
   '/__/auth',
   '/__/',
   '/api/',
+  '/public/audio/',
+  '.m4a',
+  '.mp3',
   'asinat-song.m4a',
 ];
 
