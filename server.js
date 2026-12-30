@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { registerDailyPushRoutes, startDailyPushScheduler } from './daily-push.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -200,7 +201,7 @@ function applyApiCors(req, res, next) {
     res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
@@ -308,6 +309,8 @@ app.post('/api/bubbles', async (req, res) => {
   });
 });
 
+registerDailyPushRoutes(app, { baseDir: __dirname, checkRateLimit, getClientIp });
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'NOT_FOUND', message: 'المسار غير موجود.' });
 });
@@ -318,7 +321,7 @@ app.get('/', (_req, res) => {
 });
 
 app.use((req, res, next) => {
-  if (/^\/(\.env(\..*)?|server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|firestore\.rules|storage\.rules|DRAFT_firestore\.rules|security_spec\.md|eslint\.config\.js)$/i.test(req.path)) {
+  if (/^\/(\.env(\..*)?|\.gitignore|\.push-data(\/.*)?|daily-push\.js|server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|firestore\.rules|storage\.rules|DRAFT_firestore\.rules|security_spec\.md|eslint\.config\.js)$/i.test(req.path)) {
     return res.status(404).end();
   }
   if (/\.webmanifest$/i.test(req.path)) {
@@ -337,5 +340,6 @@ app.use((_req, res) => {
 });
 
 app.listen(PORT, HOST, () => {
+  startDailyPushScheduler(__dirname);
   console.log(`Server running at http://${HOST}:${PORT}`);
 });

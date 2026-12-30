@@ -4,18 +4,20 @@
  * - Uses relative paths for full compatibility with GitHub Pages subpaths (/ASINAT-LOVE/).
  */
 
-const CACHE_NAME = 'asinat-world-shell-v6';
+const CACHE_NAME = 'asinat-world-shell-v9';
 
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './fantasy.css',
+  './cinema.css',
   './app.js',
   './fantasy.js',
   './together.js',
   './pwa.js',
   './bubbles.js',
+  './cinema.js',
   './manifest.webmanifest',
   './public/icons/icon.svg',
   './public/icons/icon-192.png',
@@ -41,6 +43,7 @@ const NEVER_CACHE_PATH_PARTS = [
   'firebase-applet-config.json',
   'firebase-chat-core.js',
   'chat.js',
+  'mustafa-push.js',
   '/__/auth',
   '/__/',
   '/api/',
@@ -151,6 +154,64 @@ self.addEventListener('fetch', (event) => {
         .catch(() => cached);
 
       return cached || networkFetch;
+    })
+  );
+});
+
+function sanitizeNotificationUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return './#together';
+  const trimmed = rawUrl.trim();
+  if (/^\.\/(#?[a-zA-Z0-9_\-/]*)$/.test(trimmed)) return trimmed;
+  return './#together';
+}
+
+self.addEventListener('push', (event) => {
+  let payload = null;
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch (_e) {
+      payload = { title: 'عالم أسينات ❤️', body: event.data.text() };
+    }
+  }
+  if (!payload || !payload.body) return;
+
+  const title = typeof payload.title === 'string' && payload.title.trim()
+    ? payload.title.trim()
+    : 'عالم أسينات ❤️';
+  const tag = typeof payload.tag === 'string' && payload.tag.trim()
+    ? payload.tag.trim()
+    : 'asinat-daily-push';
+  const targetUrl = sanitizeNotificationUrl(payload.url);
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: String(payload.body),
+      icon: './public/icons/icon-192.png',
+      badge: './public/icons/icon-192.png',
+      tag,
+      renotify: false,
+      dir: 'rtl',
+      lang: 'ar',
+      data: { url: targetUrl },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = sanitizeNotificationUrl(event.notification?.data?.url);
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if ('focus' in client && client.url.startsWith(self.location.origin)) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
     })
   );
 });

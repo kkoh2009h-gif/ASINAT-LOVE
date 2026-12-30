@@ -1221,6 +1221,24 @@ body {
   }
 }
 
+#mustafaPushStatusText[data-tone="ok"] {
+  color: #1f7a55;
+  font-weight: 700;
+}
+
+[data-theme="dark"] #mustafaPushStatusText[data-tone="ok"] {
+  color: #7ee0b3;
+}
+
+#mustafaPushStatusText[data-tone="warn"] {
+  color: #9e5f14;
+  font-weight: 600;
+}
+
+[data-theme="dark"] #mustafaPushStatusText[data-tone="warn"] {
+  color: #f4be75;
+}
+
 .mini-player-bar {
   position: fixed;
   bottom: calc(var(--bottom-nav-h) + 10px);
