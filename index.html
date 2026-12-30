@@ -40,6 +40,8 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./fantasy.css">
   <link rel="stylesheet" href="./cinema.css">
+  <link rel="stylesheet" href="./new-year.css">
+  <link rel="stylesheet" href="./morning.css">
 </head>
 <body>
   <!-- Atmospheric twinkling starfield & soft drifting petals -->
@@ -177,18 +179,61 @@
         </div>
 
         <!-- Special Cinematic Surprise Entry -->
-        <button type="button" class="cinema-surprise-card" id="openCinemaSurpriseBtn" aria-label="افتحي المفاجأة السينمائية: إلى أسينات، من عالم مصطفى">
+        <button type="button" class="cinema-surprise-card" id="openCinemaSurpriseBtn" aria-label="افتحي تجربة رسالة من بين النجوم — إلى أسينات، من عالم مصطفى">
           <span class="cinema-surprise-content">
             <span class="cinema-surprise-orb" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.2L20.5 10l-6.4 1.8L12 18l-2.1-6.2L3.5 10l6.4-1.8L12 2z"/></svg>
             </span>
             <span class="cinema-surprise-copy">
-              <span class="cinema-surprise-kicker">مفاجأة سينمائية خاصة ✨</span>
-              <span class="cinema-surprise-title">إلى أسينات، من عالم مصطفى ❤️</span>
-              <span class="cinema-surprise-desc">رحلة وسط مجرة النجوم وظرف ذهبي يحمل رسالتج — اضغطي لتبدئي العرض</span>
+              <span class="cinema-surprise-kicker">تجربة سينمائية · ٧ مشاهد ✨</span>
+              <span class="cinema-surprise-title">رسالة من بين النجوم</span>
+              <span class="cinema-surprise-desc">رحلة بين المجرات والشفق القطبي والحديقة المضيئة حتى النجمة الساقطة ورسالة مصطفى ❤️</span>
             </span>
           </span>
-          <span class="cinema-surprise-cta">افتحي المفاجأة</span>
+          <span class="cinema-surprise-cta">ابدئي الرحلة</span>
+        </button>
+
+        <!-- Dedicated Morning Surprise Section: «مفاجأة الصباح» (30 Dec 2026, 08:00 Asia/Baghdad) -->
+        <section class="morning-section" id="morningSurpriseSection" aria-label="مفاجأة الصباح">
+          <div class="morning-section-label">
+            <h3 class="morning-section-heading">مفاجأة الصباح ☀️</h3>
+          </div>
+          <button type="button" class="morning-entry-card" id="openMorningSurpriseBtn" aria-label="افتحي مفاجأة صباحج حكاية يا أسينات">
+            <span class="morning-entry-main">
+              <span class="morning-entry-sun" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+              </span>
+              <span class="morning-entry-copy">
+                <span class="morning-entry-kicker">٣٠ ديسمبر ٢٠٢٦ · ٨:٠٠ صباحاً بتوقيت بغداد</span>
+                <span class="morning-entry-title">صباحج حكاية يا أسينات ❤️</span>
+                <span class="morning-entry-sub" id="morningEntrySub">تُفتح يوم ٣٠ ديسمبر ٢٠٢٦ الساعة ٨:٠٠ صباحاً بتوقيت بغداد</span>
+              </span>
+            </span>
+            <span class="morning-entry-cta" id="morningEntryCta">انتظري الشروق</span>
+          </button>
+        </section>
+
+        <!-- New Year 2027 Secret Surprise Entry Card (Locked until 2027-01-01 00:00 Asia/Baghdad) -->
+        <button type="button" class="ny-entry-card" id="openNewYearSurpriseBtn" aria-label="أول سر بسنتنا الجديدة — ١ يناير ٢٠٢٧ بتوقيت بغداد">
+          <div class="ny-entry-top">
+            <span class="ny-entry-main">
+              <span class="ny-entry-icon" aria-hidden="true">
+                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+              </span>
+              <span class="ny-entry-copy">
+                <span class="ny-entry-kicker">سر السنة الجديدة · ١ يناير ٢٠٢٧ بتوقيت بغداد</span>
+                <span class="ny-entry-title">أول سر بسنتنا الجديدة ❤️</span>
+                <span class="ny-entry-sub" id="nyEntrySub">هديتج الجديدة تنتظر اللحظة المناسبة يا أسينات ❤️</span>
+              </span>
+            </span>
+            <span class="ny-entry-cta" id="nyEntryCta">عرض العد التنازلي</span>
+          </div>
+          <div class="ny-entry-timer-strip" aria-hidden="true">
+            <div class="ny-entry-unit"><span class="ny-entry-num" id="nyEntryDays">٠</span><span class="ny-entry-lbl">يوم</span></div>
+            <div class="ny-entry-unit"><span class="ny-entry-num" id="nyEntryHours">٠٠</span><span class="ny-entry-lbl">ساعة</span></div>
+            <div class="ny-entry-unit"><span class="ny-entry-num" id="nyEntryMins">٠٠</span><span class="ny-entry-lbl">دقيقة</span></div>
+            <div class="ny-entry-unit"><span class="ny-entry-num" id="nyEntrySecs">٠٠</span><span class="ny-entry-lbl">ثانية</span></div>
+          </div>
         </button>
 
         <div class="realm-map-grid" aria-label="خريطة أقسام عالم أسينات">
@@ -1329,7 +1374,9 @@
       <button type="button" class="sheet-realm-btn" data-nav="chat">💌 رسائلنا الخاصة</button>
       <button type="button" class="sheet-realm-btn" data-nav="mood">💗 شلون تحسين اليوم؟</button>
       <button type="button" class="sheet-realm-btn" data-nav="finale">👑 المفاجأة النهائية</button>
-      <button type="button" class="sheet-realm-btn" id="openCinemaFromSheetBtn">🌌 إلى أسينات، من عالم مصطفى</button>
+      <button type="button" class="sheet-realm-btn" id="openCinemaFromSheetBtn">🌌 رسالة من بين النجوم</button>
+      <button type="button" class="sheet-realm-btn" id="openMorningFromSheetBtn">☀️ مفاجأة الصباح</button>
+      <button type="button" class="sheet-realm-btn" id="openNewYearFromSheetBtn">🎁 أول سر بسنتنا الجديدة</button>
     </div>
   </aside>
 
@@ -1643,10 +1690,46 @@
     </form>
   </aside>
 
-  <!-- ==================== Fullscreen Cinematic Surprise Experience ==================== -->
-  <section class="cinema-overlay hidden" id="cinemaOverlay" data-scene="0" role="dialog" aria-modal="true" aria-label="تجربة إلى أسينات، من عالم مصطفى" tabindex="-1">
+  <!-- ==================== Fullscreen Cinematic Experience: رسالة من بين النجوم ==================== -->
+  <section class="cinema-overlay hidden" id="cinemaOverlay" data-scene="0" role="dialog" aria-modal="true" aria-label="تجربة رسالة من بين النجوم — إلى أسينات، من عالم مصطفى" tabindex="-1">
+    <!-- Stacked fullscreen landscape backdrops (Scenes 1–6 bespoke local images, Scene 7 live cosmic falling star canvas) -->
+    <div class="cinema-backdrops" aria-hidden="true">
+      <div class="cinema-bg-layer is-active" data-bg="1">
+        <div class="cinema-bg-parallax">
+          <img class="cinema-bg-img" src="./public/cinema/scene-1-milky-way.jpg" data-src="./public/cinema/scene-1-milky-way.jpg" alt="مجرة درب التبانة فوق جبال ليلية بعيدة مع سماء مليئة بالنجوم" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <div class="cinema-bg-layer" data-bg="2">
+        <div class="cinema-bg-parallax">
+          <img class="cinema-bg-img" data-src="./public/cinema/scene-2-nebula.jpg" alt="مجرة بنفسجية ووردية مع سحب سديمية مضيئة" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <div class="cinema-bg-layer" data-bg="3">
+        <div class="cinema-bg-parallax">
+          <img class="cinema-bg-img" data-src="./public/cinema/scene-3-moonlight.jpg" alt="جبال ليلية وضوء قمر منعكس على بحيرة هادئة" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <div class="cinema-bg-layer" data-bg="4">
+        <div class="cinema-bg-parallax">
+          <img class="cinema-bg-img" data-src="./public/cinema/scene-4-garden.jpg" alt="حديقة خيالية بأشجار مضيئة وأزهار متوهجة ليلاً" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <div class="cinema-bg-layer" data-bg="5">
+        <div class="cinema-bg-parallax">
+          <img class="cinema-bg-img" data-src="./public/cinema/scene-5-aurora.jpg" alt="الشفق القطبي الأخضر والبنفسجي فوق جبال مكسوة بالثلج" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <div class="cinema-bg-layer" data-bg="6">
+        <div class="cinema-bg-parallax">
+          <img class="cinema-bg-img" data-src="./public/cinema/scene-6-islands.jpg" alt="جزر خيالية عائمة بين المجرات مع شلالات مضيئة" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <div class="cinema-bg-layer" data-bg="7"></div>
+    </div>
+
+    <div class="cinema-atmosphere-mist" aria-hidden="true"></div>
     <canvas class="cinema-canvas" id="cinemaCanvas" aria-hidden="true"></canvas>
-    <div class="cinema-vignette" aria-hidden="true"></div>
+    <div class="cinema-scrim" aria-hidden="true"></div>
     <div class="cinema-finale-aura" id="cinemaFinaleAura" aria-hidden="true"></div>
 
     <div class="cinema-topbar">
@@ -1655,9 +1738,10 @@
           <span class="cinema-music-wave" aria-hidden="true"><span></span><span></span><span></span></span>
           <span class="cinema-hud-label">موسيقى</span>
         </button>
-        <button type="button" class="cinema-hud-btn icon-only" id="cinemaReplayBtn" aria-label="إعادة مشاهدة التجربة" title="إعادة المشاهدة">
+        <button type="button" class="cinema-hud-btn icon-only" id="cinemaReplayBtn" aria-label="تشغيل التجربة من البداية" title="من البداية">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
+        <span class="cinema-scene-counter" id="cinemaSceneCounter" aria-live="polite">١ / ٧</span>
       </div>
       <div class="cinema-topbar-group">
         <button type="button" class="cinema-hud-btn icon-only" id="cinemaCloseBtn" aria-label="إغلاق والعودة لعالمنا" title="العودة لعالمنا">
@@ -1666,18 +1750,18 @@
       </div>
     </div>
 
-    <div class="cinema-stage">
-      <!-- Scene 1: عالم النجوم -->
-      <div class="cinema-scene cinema-scene-1" id="cinemaScene1">
-        <div class="cinema-name-halo">
-          <h2 class="cinema-hero-name">أسينات</h2>
-        </div>
-        <p class="cinema-name-kicker">إلى أسينات، من عالم مصطفى ❤️</p>
-        <button type="button" class="cinema-action-link" id="cinemaToEnvelopeBtn">تابعي إلى الرسالة ✨</button>
+    <div class="cinema-stage" id="cinemaStage">
+      <!-- Progressive Romantic Captions for Landscapes 1–7 -->
+      <div class="cinema-landscape-caption" id="cinemaLandscapeCaption">
+        <p class="cinema-scene-eyebrow" id="cinemaSceneEyebrow"></p>
+        <h2 class="cinema-scene-heading hidden" id="cinemaSceneHeading"></h2>
+        <p class="cinema-scene-quote" id="cinemaSceneQuote"></p>
+        <p class="cinema-scene-sub" id="cinemaSceneSub"></p>
+        <button type="button" class="cinema-star-cta hidden" id="cinemaStarCta">افتحي الرسالة ✨</button>
       </div>
 
-      <!-- Scene 2: الظرف الذهبي ثلاثي الأبعاد -->
-      <div class="cinema-scene cinema-scene-2" id="cinemaScene2">
+      <!-- Scene 8: الظرف الذهبي ثلاثي الأبعاد -->
+      <div class="cinema-scene cinema-scene-8" id="cinemaScene8">
         <h2 class="cinema-envelope-caption">وصلتج رسالة من مصطفى ❤️</h2>
         <div class="cinema-envelope-stage">
           <button type="button" class="cinema-envelope-btn" id="cinemaEnvelopeBtn" aria-label="اضغطي لفتح الظرف الذهبي وقراءة رسالة مصطفى">
@@ -1701,8 +1785,8 @@
         <p class="cinema-envelope-hint">اضغطي على الظرف لفتح رسالتج ✨</p>
       </div>
 
-      <!-- Scene 3 & 4: رسالة الحب + النهاية -->
-      <div class="cinema-scene cinema-letter-scene" id="cinemaScene3">
+      <!-- Scenes 9 & 10: رسالة الحب + النهاية -->
+      <div class="cinema-scene cinema-letter-scene" id="cinemaScene9">
         <div class="cinema-letter-card" id="cinemaLetterCard">
           <div class="cinema-letter-crest" aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.35-9.5-9C.9 8.2 3.1 4.5 7 4.5c2.2 0 3.9 1.2 5 2.7 1.1-1.5 2.8-2.7 5-2.7 3.9 0 6.1 3.7 4.5 7.5-2 4.65-9.5 9-9.5 9Z"/></svg>
@@ -1716,17 +1800,222 @@
           <p class="cinema-finale-phrase">إنتِ أجمل حكاية بعالمي يا أسينات</p>
           <div class="cinema-finale-actions">
             <button type="button" class="cinema-return-btn" id="cinemaReturnBtn">ارجعي لعالمنا ❤️</button>
-            <button type="button" class="cinema-replay-btn" id="cinemaReplayEndBtn">إعادة المشاهدة ✨</button>
+            <button type="button" class="cinema-replay-btn" id="cinemaReplayEndBtn">من البداية ✨</button>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="cinema-dots" role="tablist" aria-label="مشاهد القصة">
-      <button type="button" class="cinema-dot is-active" data-cinema-dot="1" aria-label="المشهد الأول: عالم النجوم" aria-current="true"></button>
-      <button type="button" class="cinema-dot" data-cinema-dot="2" aria-label="المشهد الثاني: الرسالة" aria-current="false"></button>
-      <button type="button" class="cinema-dot" data-cinema-dot="3" aria-label="المشهد الثالث: رسالة الحب" aria-current="false"></button>
-      <button type="button" class="cinema-dot" data-cinema-dot="4" aria-label="المشهد الرابع: النهاية" aria-current="false"></button>
+    <!-- Bottom Navigation Dock: Prev / Dots / Next -->
+    <div class="cinema-nav-dock" id="cinemaNavDock">
+      <button type="button" class="cinema-nav-btn" id="cinemaPrevBtn" aria-label="المشهد السابق">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span class="cinema-nav-label">السابق</span>
+      </button>
+
+      <div class="cinema-dots" role="tablist" aria-label="مشاهد رحلة النجوم">
+        <button type="button" class="cinema-dot is-active" data-cinema-dot="1" aria-label="المشهد ١: مجرة درب التبانة" aria-current="true"></button>
+        <button type="button" class="cinema-dot" data-cinema-dot="2" aria-label="المشهد ٢: سحب السديم" aria-current="false"></button>
+        <button type="button" class="cinema-dot" data-cinema-dot="3" aria-label="المشهد ٣: جبال الليل وضوء القمر" aria-current="false"></button>
+        <button type="button" class="cinema-dot" data-cinema-dot="4" aria-label="المشهد ٤: حديقة النور" aria-current="false"></button>
+        <button type="button" class="cinema-dot" data-cinema-dot="5" aria-label="المشهد ٥: الشفق القطبي" aria-current="false"></button>
+        <button type="button" class="cinema-dot" data-cinema-dot="6" aria-label="المشهد ٦: الجزر العائمة" aria-current="false"></button>
+        <button type="button" class="cinema-dot" data-cinema-dot="7" aria-label="المشهد ٧: النجمة الساقطة" aria-current="false"></button>
+        <button type="button" class="cinema-dot is-letter-dot" data-cinema-dot="8" aria-label="رسالة مصطفى" aria-current="false"></button>
+      </div>
+
+      <button type="button" class="cinema-nav-btn" id="cinemaNextBtn" aria-label="المشهد التالي">
+        <span class="cinema-nav-label">التالي</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== New Year 2027 Secret Surprise Overlay ==================== -->
+  <section class="ny-overlay hidden" id="newYearOverlay" role="dialog" aria-modal="true" aria-label="أول سر بسنتنا الجديدة" tabindex="-1">
+    <canvas class="ny-fx-canvas" id="nyFxCanvas" aria-hidden="true"></canvas>
+
+    <div class="ny-topbar">
+      <div class="ny-topbar-group">
+        <button type="button" class="ny-hud-btn hidden" id="nyReplayBtn" aria-label="إعادة مشاهدة المفاجأة">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>إعادة المشاهدة</span>
+        </button>
+      </div>
+      <div class="ny-topbar-group">
+        <button type="button" class="ny-hud-btn icon-only" id="nyCloseBtn" aria-label="إغلاق والعودة لعالمنا">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="ny-shell" id="nyShell">
+      <div class="ny-box-phase" id="nyBoxPhase">
+        <p class="ny-eyebrow">١ يناير ٢٠٢٧ · ٠٠:٠٠ بتوقيت بغداد</p>
+        <h2 class="ny-title">أول سر بسنتنا الجديدة ❤️</h2>
+        <p class="ny-lead" id="nyLead">هديتج الجديدة تنتظر اللحظة المناسبة يا أسينات ❤️</p>
+
+        <div class="ny-box-stage">
+          <div class="ny-box-aura" aria-hidden="true"></div>
+          <button type="button" class="ny-gift-btn" id="nyGiftBtn" aria-label="صندوق الهدية الذهبي السري">
+            <span class="ny-box-bow" aria-hidden="true"></span>
+            <span class="ny-box-lid" aria-hidden="true"></span>
+            <span class="ny-box-body" aria-hidden="true">
+              <span class="ny-box-ribbon-v"></span>
+              <span class="ny-box-ribbon-h"></span>
+            </span>
+            <span class="ny-box-lock" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <div class="ny-countdown" id="nyCountdown" aria-live="off">
+          <div class="ny-count-tile"><span class="ny-count-num" id="nyDays">٠</span><span class="ny-count-label">يوم</span></div>
+          <div class="ny-count-tile"><span class="ny-count-num" id="nyHours">٠٠</span><span class="ny-count-label">ساعة</span></div>
+          <div class="ny-count-tile"><span class="ny-count-num" id="nyMins">٠٠</span><span class="ny-count-label">دقيقة</span></div>
+          <div class="ny-count-tile"><span class="ny-count-num" id="nySecs">٠٠</span><span class="ny-count-label">ثانية</span></div>
+        </div>
+
+        <button type="button" class="ny-open-cta hidden" id="nyOpenCta">افتحي الصندوق الآن ✨</button>
+        <p class="ny-status-note" id="nyStatusNote">موعد الفتح: ١ يناير ٢٠٢٧ الساعة ٠٠:٠٠ بتوقيت العراق (Asia/Baghdad). التحقق يتم من الخادم.</p>
+      </div>
+
+      <!-- Populated strictly from server /api/new-year-secret/content ONLY after unlock -->
+      <div class="ny-reveal-panel hidden" id="nyRevealPanel">
+        <p class="ny-eyebrow">سنة ٢٠٢٧ سعيدة علينا يا أسينات ✨</p>
+        <h2 class="ny-title">أول سر بسنتنا الجديدة ❤️</h2>
+
+        <article class="ny-main-letter">
+          <p class="ny-main-letter-text" id="nyMainLetterText"></p>
+        </article>
+
+        <div class="ny-gifts-section">
+          <div class="ny-gifts-header">
+            <h3 class="ny-gifts-heading">هداياج الخمسة التفاعلية 🎁</h3>
+            <span class="ny-gifts-progress" id="nyGiftsProgress"></span>
+          </div>
+          <div class="ny-gifts-grid" id="nyGiftsGrid"></div>
+        </div>
+
+        <div class="ny-reveal-actions">
+          <button type="button" class="ny-action-primary" id="nyReturnBtn">ارجعي لعالمنا ❤️</button>
+          <button type="button" class="ny-action-secondary" id="nyReplayEndBtn">إعادة المشاهدة ✨</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ny-gift-modal hidden" id="nyGiftModal" role="dialog" aria-modal="true" aria-labelledby="nyGiftModalTitle">
+      <div class="ny-gift-modal-card" id="nyGiftModalCard">
+        <h3 class="ny-gift-modal-title" id="nyGiftModalTitle"></h3>
+        <p class="ny-gift-modal-body" id="nyGiftModalBody"></p>
+        <button type="button" class="ny-gift-modal-close" id="nyGiftModalCloseBtn">أغلقي واحتفظي بيها ❤️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Morning Surprise Overlay: «صباحج حكاية يا أسينات ❤️» (30 Dec 2026, 08:00 Asia/Baghdad) ==================== -->
+  <section class="morning-overlay hidden" id="morningOverlay" role="dialog" aria-modal="true" aria-label="مفاجأة الصباح: صباحج حكاية يا أسينات" tabindex="-1">
+    <div class="morning-sky" aria-hidden="true">
+      <div class="morning-sun-wrap">
+        <div class="morning-sun-rays"></div>
+        <div class="morning-sun-disc"></div>
+      </div>
+      <div class="morning-cloud morning-cloud-1"></div>
+      <div class="morning-cloud morning-cloud-2"></div>
+      <div class="morning-cloud morning-cloud-3"></div>
+    </div>
+    <div class="morning-garden-horizon" aria-hidden="true"></div>
+    <canvas class="morning-canvas" id="morningCanvas" aria-hidden="true"></canvas>
+
+    <div class="morning-topbar">
+      <div class="morning-topbar-group">
+        <button type="button" class="morning-hud-btn hidden" id="morningReplayTopBtn" aria-label="إعادة مشاهدة مفاجأة الصباح">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>إعادة المشاهدة</span>
+        </button>
+      </div>
+      <div class="morning-topbar-group">
+        <button type="button" class="morning-hud-btn icon-only" id="morningCloseBtn" aria-label="إغلاق مفاجأة الصباح">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="morning-stage">
+      <!-- Waiting screen before 30 December 2026, 08:00 Asia/Baghdad -->
+      <div class="morning-waiting-card" id="morningWaitingCard">
+        <h2 class="morning-wait-title">صباحج حكاية يا أسينات ❤️</h2>
+        <p class="morning-wait-desc" id="morningWaitDesc">مفاجأتج الصباحية تتجهّز مع شروق الشمس... تنفتح يوم ٣٠ ديسمبر ٢٠٢٦ الساعة ٨:٠٠ صباحاً بتوقيت بغداد ❤️</p>
+        <div class="morning-countdown" aria-live="off">
+          <div class="morning-count-box"><span class="morning-count-num" id="morningWaitHours">٠٠</span><span class="morning-count-lbl">ساعة</span></div>
+          <div class="morning-count-box"><span class="morning-count-num" id="morningWaitMins">٠٠</span><span class="morning-count-lbl">دقيقة</span></div>
+          <div class="morning-count-box"><span class="morning-count-num" id="morningWaitSecs">٠٠</span><span class="morning-count-lbl">ثانية</span></div>
+        </div>
+        <p class="morning-wait-note" id="morningWaitNote">العدّاد متزامن مع الوقت الموثوق من الخادم بتوقيت العراق (Asia/Baghdad).</p>
+      </div>
+
+      <!-- Unlocked full cinematic morning surprise -->
+      <div class="morning-experience hidden" id="morningExperience">
+        <h2 class="morning-greeting" id="morningGreeting"></h2>
+
+        <article class="morning-letter-card" id="morningLetterCard">
+          <p class="morning-letter-text"><span id="morningLetterText"></span><span class="morning-caret hidden" id="morningCaret" aria-hidden="true"></span></p>
+        </article>
+        <button type="button" class="morning-skip-btn hidden" id="morningSkipBtn">إظهار الرسالة كاملة</button>
+
+        <!-- Interactive Digital Blooming Rose Bouquet -->
+        <div class="morning-bouquet-wrap" id="morningBouquetWrap">
+          <button type="button" class="morning-bouquet-btn" id="morningBouquetBtn" aria-label="اضغطي على باقة الورود الرقمية لتتفتح">
+            <svg class="morning-bouquet-svg" viewBox="0 0 200 200" aria-hidden="true">
+              <!-- Wrapping paper cone -->
+              <path d="M52 108 L100 188 L148 108 Z" fill="#f8e8d4" stroke="#d8b496" stroke-width="2"/>
+              <path d="M64 108 L100 188 L136 108 Z" fill="#fff4e6"/>
+              <!-- Botanical stems & leaves -->
+              <path d="M100 128 C94 96 74 78 68 62" stroke="#487c52" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M100 128 C100 94 100 72 100 50" stroke="#3c6e46" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <path d="M100 128 C106 96 126 78 132 62" stroke="#487c52" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <ellipse cx="62" cy="96" rx="18" ry="8" transform="rotate(-32 62 96)" fill="#5a9464"/>
+              <ellipse cx="138" cy="96" rx="18" ry="8" transform="rotate(32 138 96)" fill="#5a9464"/>
+              <ellipse cx="78" cy="108" rx="15" ry="7" transform="rotate(-22 78 108)" fill="#6da876"/>
+              <ellipse cx="122" cy="108" rx="15" ry="7" transform="rotate(22 122 108)" fill="#6da876"/>
+              <!-- 5 Blooming layered roses -->
+              <g class="morning-rose-head" transform="translate(68 62)">
+                <circle r="20" fill="#e65c84"/><circle r="14" fill="#f488a8"/><circle r="8" fill="#ffc4d6"/><circle cx="-6" cy="-5" r="2.2" fill="rgba(255,255,255,0.85)"/>
+              </g>
+              <g class="morning-rose-head" transform="translate(132 62)">
+                <circle r="20" fill="#e46e78"/><circle r="14" fill="#f6989e"/><circle r="8" fill="#ffd2d4"/><circle cx="5" cy="-6" r="2.2" fill="rgba(255,255,255,0.85)"/>
+              </g>
+              <g class="morning-rose-head" transform="translate(100 46)">
+                <circle r="23" fill="#cf3e6c"/><circle r="16" fill="#eb7498"/><circle r="9" fill="#ffb8ce"/><circle cx="-5" cy="-7" r="2.4" fill="rgba(255,255,255,0.88)"/>
+              </g>
+              <g class="morning-rose-head" transform="translate(80 86)">
+                <circle r="18" fill="#f2a298"/><circle r="12" fill="#fac0b6"/><circle r="6.5" fill="#ffe4dc"/><circle cx="-4" cy="-4" r="2" fill="rgba(255,255,255,0.85)"/>
+              </g>
+              <g class="morning-rose-head" transform="translate(120 86)">
+                <circle r="18" fill="#e87ca6"/><circle r="12" fill="#f6a8c6"/><circle r="6.5" fill="#ffdae8"/><circle cx="4" cy="-4" r="2" fill="rgba(255,255,255,0.85)"/>
+              </g>
+              <!-- Silk bow ribbon -->
+              <path d="M84 148 Q100 138 116 148" stroke="#cf4872" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M98 144 C82 132 72 146 96 150" fill="#e4648c"/>
+              <path d="M102 144 C118 132 128 146 104 150" fill="#e4648c"/>
+              <circle cx="100" cy="147" r="5" fill="#ffd282"/>
+            </svg>
+          </button>
+          <p class="morning-bouquet-caption" id="morningBouquetCaption">اضغطي على الباقة حتى تتفتح إلج 🌹</p>
+        </div>
+
+        <div class="morning-actions">
+          <button type="button" class="morning-btn-song" id="morningSongBtn" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            <span id="morningSongLabel">اسمعي هديتج الصباحية</span>
+          </button>
+          <button type="button" class="morning-btn-hug" id="morningHugBtn">حضن صباحي من مصطفى 🤗</button>
+          <button type="button" class="morning-btn-replay" id="morningReplayBtn">إعادة المشاهدة ✨</button>
+        </div>
+
+        <div class="morning-hug-toast hidden" id="morningHugToast" role="status" aria-live="polite"></div>
+      </div>
     </div>
   </section>
 
@@ -1738,6 +2027,8 @@
   <script src="./pwa.js" defer></script>
   <script src="./bubbles.js" defer></script>
   <script src="./cinema.js" defer></script>
+  <script src="./new-year.js" defer></script>
+  <script src="./morning.js" defer></script>
   <script type="module" src="./chat.js"></script>
   <script type="module" src="./mustafa-push.js"></script>
   <script>

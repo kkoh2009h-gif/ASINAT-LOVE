@@ -4,7 +4,7 @@
  * - Uses relative paths for full compatibility with GitHub Pages subpaths (/ASINAT-LOVE/).
  */
 
-const CACHE_NAME = 'asinat-world-shell-v9';
+const CACHE_NAME = 'asinat-world-shell-v11';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -12,12 +12,16 @@ const APP_SHELL_ASSETS = [
   './styles.css',
   './fantasy.css',
   './cinema.css',
+  './new-year.css',
+  './morning.css',
   './app.js',
   './fantasy.js',
   './together.js',
   './pwa.js',
   './bubbles.js',
   './cinema.js',
+  './new-year.js',
+  './morning.js',
   './manifest.webmanifest',
   './public/icons/icon.svg',
   './public/icons/icon-192.png',
@@ -44,6 +48,8 @@ const NEVER_CACHE_PATH_PARTS = [
   'firebase-chat-core.js',
   'chat.js',
   'mustafa-push.js',
+  'new-year-secret.js',
+  'morning-secret.js',
   '/__/auth',
   '/__/',
   '/api/',

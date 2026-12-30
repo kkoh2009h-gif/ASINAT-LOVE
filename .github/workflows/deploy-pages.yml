@@ -22,10 +22,17 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Stage static site (exclude server-only files)
+        run: |
+          mkdir -p _site
+          cp -r index.html styles.css fantasy.css cinema.css new-year.css morning.css \
+                app.js fantasy.js together.js pwa.js bubbles.js cinema.js new-year.js morning.js \
+                chat.js firebase-chat-core.js mustafa-push.js sw.js manifest.webmanifest public _site/
+          if [ -f firebase-applet-config.json ]; then cp firebase-applet-config.json _site/; fi
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
   deploy:
     environment:
       name: github-pages
