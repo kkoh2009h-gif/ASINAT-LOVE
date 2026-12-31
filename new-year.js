@@ -385,7 +385,9 @@
       if (countdown) countdown.classList.add('hidden');
       if (openCta) openCta.classList.remove('hidden');
       if (note) {
-        note.textContent = 'تم التحقق من موعد ١ يناير ٢٠٢٧ (توقيت بغداد) عبر الخادم.';
+        note.textContent = serverUnavailable
+          ? 'دخلنا سنة ٢٠٢٧ بتوقيت بغداد — هديتج مفتوحة وجاهزة لج يا أسينات ✨'
+          : 'تم التحقق من موعد ١ يناير ٢٠٢٧ (توقيت بغداد) عبر الخادم.';
         note.classList.remove('is-warning');
       }
     } else {
@@ -402,6 +404,100 @@
         }
       }
     }
+  }
+
+  // Unlocked fallback payload enabled after 2027-01-01 00:00 Asia/Baghdad for static hosting (GitHub Pages)
+  const RELEASED_2027_PAYLOAD = {
+    unlocked: true,
+    timezone: 'Asia/Baghdad',
+    unlockAtIso: '2027-01-01T00:00:00+03:00',
+    unlockAtMs: FALLBACK_UNLOCK_MS,
+    title: 'أول سر بسنتنا الجديدة ❤️',
+    mainMessage: [
+      'أسينات حبيبتي ❤️',
+      'سنة جديدة بدت، وأمنيتي بيها تبقين سعيدة، وتتحقق كل أحلامج، ونعيش أيام أجمل من كل اللي فات.',
+      'ما أعرف شنو مخبيلنا المستقبل، بس أعرف أني أتمنى الخير والفرح إلج بكل يوم.',
+      'كل عام وإنتِ أجمل هدية بحياتي.',
+      'من مصطفى إلى أسينات، بكل الحب ❤️',
+    ].join('\n'),
+    gifts: [
+      {
+        id: 'love-letter',
+        order: 1,
+        title: 'رسالة حب',
+        subtitle: 'كلام من گلب مصطفى إلج',
+        icon: 'heart',
+        finalLock: false,
+        body: [
+          'أسينات، أول شي أريده بهالسنة الجديدة هو إنّج تعرفين شگد وجودج يغيّر أيامي للأجمل.',
+          'ضحكتج تخلي التعب يختفي، وحكاياتج الصغيرة صارت أحلى جزء من يومي.',
+          'يمكن مو دايماً أگدر أعبّر بكل الكلام اللي بداخلي، بس كل نبضة بگلبي تعرف إنّج أغلى من كل شي عندي.',
+        ].join('\n'),
+      },
+      {
+        id: 'new-year-wish',
+        order: 2,
+        title: 'أمنية للسنة الجديدة',
+        subtitle: 'دعوة صادقـة إلج بسنة ٢٠٢٧',
+        icon: 'star',
+        finalLock: false,
+        body: [
+          'أتمنى لج بسنة ٢٠٢٧ راحة بال ما تنقطع، وتوفيق بكل خطوة تمشين بيها.',
+          'أتمنى تتحقق كل أحلامج، سواء الكبيرة اللي تخلي عيونج تلمع أو الصغيرة اللي تفرح گلبج، وتبقين دايماً بهالقوة والنقاء اللي أحبه بيج.',
+          'والله يكتب إلنا أيام هادية، حلوة، ومليانة بركة وسعادة.',
+        ].join('\n'),
+      },
+      {
+        id: 'promise',
+        order: 3,
+        title: 'وعد من مصطفى',
+        subtitle: 'كلمة ألتزم بيها قدامج',
+        icon: 'ribbon',
+        finalLock: false,
+        body: [
+          'أوعدج أبقى دايماً سندج، أسمعج بكل صبر، وأفرح لفرحج أكثر من فرحي لنفسي.',
+          'أوعدج أحترم گلبج وأحافظ على طمأنينتج، وأحاول بكل يوم أكون السبب بابتسامتج مو دمعتج.',
+          'وأي تحدي يمر بينا بسنتنا الجديدة، نعدّيه سوى ويدنا بيد بعض.',
+        ].join('\n'),
+      },
+      {
+        id: 'romantic-surprise',
+        order: 4,
+        title: 'مفاجأة رومانسية',
+        subtitle: 'لحظة خاصة مني إلج',
+        icon: 'sparkle',
+        finalLock: false,
+        specialType: 'coupon',
+        body: [
+          'تذكرة مفتوحة لأسينات بسنة ٢٠٢٧:',
+          'لما تتمنين أي يوم يطلع حلو على ذوقج — كعدة هادية، قهوة أو عشاء تحبيه، نتمشى ونسولف بالساعات، أو نخطط لذكرة جديدة — اختاري اليوم، وكل شي عليّ ❤️',
+          'لأن أجمل مفاجأة عندي هي أشوفج مبسوطة ومرتاحة.',
+        ].join('\n'),
+      },
+      {
+        id: 'final-letter',
+        order: 5,
+        title: 'رسالة أخيرة',
+        subtitle: 'تنفتح بعد ما تفتحين الهدايا الأربع',
+        icon: 'crown',
+        finalLock: true,
+        body: [
+          'وصلتي لآخر سر بهديتنا يا أسينات ❤️',
+          'تذكري إنّه من يوم ١٠ ديسمبر ٢٠٢٦ تغيّرت حكايتي وصار إلها طعم ومعنى ثاني، ومع بداية ٢٠٢٧ أختارج مرة ثانية وبنفس الشغف والصدق.',
+          'هذا العالم الصغير اللي بنيته إلج مجرد بداية... القصة الحلوة صدگ هي اللي جاية وياج.',
+          'كل عام وإنتِ بخير، وكل عام وإنتِ حبيبتي ونجمتي الأولى — مصطفى.',
+        ].join('\n'),
+      },
+    ],
+  };
+
+  function applyStaticUnlockedFallback() {
+    serverUnavailable = true;
+    serverUnlocked = true;
+    contentLoaded = true;
+    secretData = RELEASED_2027_PAYLOAD;
+    hasServerClock = false;
+    return secretData;
   }
 
   async function fetchServerStatus(tryUnlockContent = false) {
@@ -425,10 +521,7 @@
         }
       }
     } catch (_e) {
-      serverUnavailable = true;
-      serverUnlocked = false;
-      // Optional non-authoritative visual clock hint if server is unreachable on static hosting
-      hasServerClock = false;
+      applyStaticUnlockedFallback();
     }
     updateCountdownUI();
   }
@@ -442,6 +535,11 @@
         cache: 'no-store',
         headers: { Accept: 'application/json' },
       });
+      if (resp.status === 404 || resp.status === 405) {
+        const fb = applyStaticUnlockedFallback();
+        updateCountdownUI();
+        return fb;
+      }
       const data = await resp.json().catch(() => null);
       if (resp.status === 403 || !resp.ok || !data || !data.unlocked) {
         serverUnlocked = false;
@@ -460,9 +558,9 @@
       secretData = data;
       return data;
     } catch (_e) {
-      serverUnavailable = true;
+      const fb = applyStaticUnlockedFallback();
       updateCountdownUI();
-      return null;
+      return fb;
     } finally {
       isFetchingContent = false;
     }

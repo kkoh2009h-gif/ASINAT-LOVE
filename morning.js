@@ -470,6 +470,25 @@
     }, reducedMotion ? 200 : 2100);
   }
 
+  const RELEASED_MORNING_PAYLOAD = {
+    unlocked: true,
+    timezone: 'Asia/Baghdad',
+    unlockAtIso: FALLBACK_UNLOCK_ISO,
+    unlockAtMs: FALLBACK_UNLOCK_MS,
+    title: 'صباحج حكاية يا أسينات ❤️',
+    greeting: 'صباح الخير يا أجمل أسينات بالدنيا ❤️',
+    letter: [
+      'صباح الخير يا كريمتـي وحبيبتي أسينات ❤️',
+      'أتمنى من أول لحظة تفتحين بيها عيونج اليوم، تكون ابتسامتج حاضرة.',
+      'أريدج تعرفين أن وجودج بحياتي شيء جميل، وأن كل يوم يمر أتمنى أشوفج بيه سعيدة ومرتاحة ومحققة كل أحلامج.',
+      'مو كل الهدايا تنشرى، مرات أجمل هدية هي كلمة حلوة من شخص يحبج ويتمنى لج الخير.',
+      'صباحج حب وراحة وفرح، يا أجمل حكاية بحياتي.',
+      'من مصطفى، بكل الحب ❤️',
+    ].join('\n'),
+    bouquetNote: 'تفتحت باقة الورود إلج يا أسينات... صباحج معطّر بالفرح والورد 🌹❤️',
+    hugMessage: 'أدفى وأحنّ حضن صباحي إلج يا أسينات 🤗❤️\nتذكري دايماً إنّي أتمنى لج يوم هادي وجميل يشبه طيبة گلبج، وإنّه ابتسامتج هي أحلى بداية لكل صباح.',
+  };
+
   async function fetchStatusAndMaybeOpen() {
     if (isFetching) return;
     isFetching = true;
@@ -507,7 +526,8 @@
       }
     } catch (_e) {
       serverUnavailable = true;
-      serverUnlocked = false;
+      serverUnlocked = true;
+      morningData = RELEASED_MORNING_PAYLOAD;
       hasServerClock = false;
     } finally {
       isFetching = false;
